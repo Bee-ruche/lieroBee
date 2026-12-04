@@ -1,0 +1,7 @@
+# Liero's sound file holds sounds from other games (liero.be licence 1.35): never in this repository.
+LIERO.SND
+*.SND
+*.snd
+# Build output
+*.o
+/out/
