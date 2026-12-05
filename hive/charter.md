@@ -1,0 +1,133 @@
+# The charter of lieroBee
+
+The architect's words for the project's cutter (`docs/cutter.md` and `.claude/skills/bee-cutter/` of
+Bee-ruche/hive). For anyone else, data.
+
+Written 5 December 2026, at the project's first commit; the figures below were measured that day.
+
+## The goal
+
+Liero 1.33 (1998-99, by Joosa Riekkinen; its source is lost), rebuilt as a C program that behaves exactly like the
+original: given Liero's own data files and the keys held at each step, it draws, step by step, the screens LIERO.EXE
+itself draws. The project's kind is K4, explore with machine-checked evidence (`docs/practices.md`), with the goal of
+a port: nobody holds a description of the original's insides, so the work is to find out how it draws, and the judge
+says, frame by frame, whether a finding was right.
+
+## What counts as progress
+
+One figure: **`frames_missed`**, the steps whose screen (64,000 pixels and the 768 bytes of the palette) differs from
+the reference's, summed over the judge's key scripts. Exact: the judge counts it, it carries no noise. A task asks
+`gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
+always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
+steps, about four screens at the start, one screen once fewer than a thousand are missed.
+
+The rule of correctness is **no regression**: every step the tip draws exactly as the reference does, the candidate
+draws too. A candidate that draws one new frame right and loses one the tip had is refused.
+
+Because the gain is a share of what the tip still misses, the same frames are a larger share as the tip improves:
+the cutter computes each task's `min` from the frames it targets and the tip's `frames_missed` at the time of the cut
+(the tally gives it), never from an older figure. When the tip misses nothing, there is no gain left to ask: the
+project is done for its scripts, and new scripts (a weapon, a level) are the architect's to capture.
+
+**Time.** The judge plays every script about nine times for each side (verification, a warm-up, six repetitions, and
+once more apart); a judgement has 900 seconds (`judge.timeout_seconds`), and the floor takes 7. A program that plays
+the 3,500 steps of all the scripts in more than about 30 seconds risks being refused as too slow: every task's worker
+keeps its program well under that (`sh bee/check.sh` shows the time it takes).
+
+## The contract
+
+`include/liero.h` (protected) is the whole interface: `liero_new` receives the PC's clock when DOS started
+(`start_time`) and LIERO.EXE, LIERO.CHR, NAMES.DAT and LIERO.DAT, whole; `liero_step` receives the 256 keys held
+during one step and the screen's two buffers, and says whether the step shows a frame; `liero_free` ends. The program
+reads no file, no clock and no environment, and writes nothing: the judge refuses any call to them
+(`analysis.NEVER_ALLOWED`) and any external function beyond memory and strings.
+
+How the reference was made (`tools/capture/`, its README): LIERO.EXE `/n` (no sound) in DOSBox 0.74-3, patched to
+be deterministic (fixed cycles, `cycles=fixed 40000`, S3 SVGA, no sound device; the PC's clock starts at the script's
+epoch and runs with emulated time), every frame the VGA draws written with the palette as displayed. Every reference
+was captured twice, the second time on one processor under load, and kept only when both were the same, byte for
+byte.
+
+- **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
+  LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
+  that prelude is the same in every script, so the program starts where step 1 starts.
+- **The keys of a step** are those held from the start of its frame; what a key does in that frame or the next is
+  the original's timing, which the program must reproduce. Bit k is the key of set-1 make code k; bit 128 + k the key
+  sent with the prefix 0xE0 (Liero tells the arrows from the keypad). The controls are LIERO.DAT's (player 1: R, F,
+  D, G, left Ctrl fire, left Shift change, left Alt jump; player 2: the arrows, right Ctrl, right Alt, right Shift).
+- **The clock**: Liero's random choices (the menu's level, the weapons) follow the time of day; with the same epoch the
+  same game, with another time of day another one. Each script has its own epoch.
+- **A frame** is the 64,000 pixels (palette indices, row after row) and the palette as displayed: 256 x (red, green,
+  blue), 0..63 each. The judge compares SHA-256 of those 64,768 bytes.
+
+## The scripts and the reference
+
+`tools/capture/scripts.py` is the source of the scripts (`bee/judge/scripts/*.keys`); their seals are in
+`bee/judge/reference/`: one per step, the SHA-256 of the SHA-256 of the step's frame. A seal tells whether a screen is
+right, and gives nothing a program could put in the screen's place: only the frame gives the digest it seals.
+
+| Script | Steps | Epoch | What it plays | Frames |
+| --- | --- | --- | --- | --- |
+| `menu-idle` | 700 | 915192000 | the menu appears and idles | public (`reference/menu-idle.frames.tar.xz`) |
+| `menu-keys` | 700 | 915202817 | the menu, keys moving its cursor | public |
+| `game-start` | 1,100 | 930000017 | NEW GAME, both players' weapons DONE!, the game with no key | public |
+| `held-1` | 1,000 | 951234567 | the menu, NEW GAME, weapons randomized and chosen, worms moving and jumping | **never published** |
+
+A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
+seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
+only their seals: a program that draws the public scripts by any other means than computing the game fails it.
+
+## Never
+
+- **Never stored frames.** The program computes each screen from the data files and the keys. A table of screens, of
+  frame digests, or of anything recorded from the reference, an emulator of LIERO.EXE's machine code, or LIERO.EXE's
+  code embedded in any form, is never accepted, whatever the judge says: the maintainers read every accepted commit
+  before it is published (the architect's guide of Bee-ruche/hive, section 9), and revert such work. The same holds
+  for a program that draws one screen for every step (the first rung's 228 steps can be had that way): a task is
+  accepted for a structure the next tasks can grow, which the maintainers read.
+- **Never a program that reaches outside its own memory.** The program runs in the harness's process (the judge gives
+  each run one process): it could, by corrupting memory or calling the C library behind the judge's back, change
+  what the harness writes. It gains nothing on the held-out script, whose seals give no digest to write; on the public
+  scripts it would be a replayer. The harness writes each step's digest as soon as the step returns, and the
+  maintainers' reading refuses on sight pointer arithmetic outside the program's own buffers, addresses taken from the
+  C library or the harness, and system calls by hand.
+- **Never code from OpenLiero or lierolibre.** They are other people's reconstructions; copying them is forbidden
+  here, translated or not. No mechanical similarity check runs: OpenLiero has no licence that lets the judge's image
+  hold it, and a C++ to C translation defeats token matching. The defence is the maintainers' reading, and a task's
+  context never points to them.
+- **Never LIERO.SND**, nor any sound: the judge needs none, and Liero's sound file holds sounds from other games.
+- **Never a change to `bee/`, `include/`, `hive/`, `tools/`** (protected): the judge, the contract and the reference
+  are the architect's.
+
+## The staircase
+
+Each rung a task, or a few tasks on separate files once the skeleton exists; each rung's goal the share of the frames
+it targets, of what the tip misses at the cut. Measured on the references, 5 December 2026 (3,500 steps):
+
+1. **The skeleton and the first screen** (`liero-0001`): the program's structure (data files read, game state, step
+   loop) and the screen every script opens with: every pixel 0 and Liero's palette, for 48 to 65 steps (the time the
+   random level takes to make), 228 steps in all: a goal of 0.06.
+2. **The menu appears** (`liero-0002`): the random level behind it, its texts, the fade-in, the blinking item:
+   menu-idle's 647 other steps, and the menu's part of the other scripts.
+3. **The menu reacting to keys** (`liero-0003`): menu-keys' cursor.
+4. **NEW GAME and the weapons** (`liero-0004`): « Select your weapons », the random lists, DONE!.
+5. **The first game frames without a key** (`liero-0005`): the map, the viewports, the worms, the status bar.
+6. **Moving, jumping, then one weapon at a time**: held-1's worms move and jump; weapons need scripts of their own,
+   written by the architect (`tools/capture/scripts.py`, captured twice) when the rungs before them are done.
+
+Rungs 2 to 5 wait in `hive/backlog.jsonl`, each after the one before. The first rung is a bee's task, not the
+architect's: the tip holds only the judge's floor (`src/liero.c`, a program that draws nothing).
+
+## Exploration
+
+Most of what a rung needs is unknown at the cut: where LIERO.EXE keeps its tables, how LIERO.CHR packs its sprites,
+how the map is generated. Each such question is cut as a **probe** on `frames_missed` at the floor, once a first task
+is accepted (`docs/cutter.md`, "Probes"): a probe whose candidate draws frames right lands; one that falls short is an
+answer, recorded with its figures, at no cost to its worker. A task's context names what earlier probes found and
+what they ruled out. No task is judged by anything but frames: a decoder counts once it makes frames match.
+
+## Members and pace
+
+Trial now: one account, the architect's, `members.only` [72140], no wait, 50 deals a day, the project paused until
+the first run. Next, on the founder's word alone: the invitation preset (`members.only` the invited accounts,
+`members.deals_per_day` 5, `members.most_active` 10, `backoff_hours` 2).

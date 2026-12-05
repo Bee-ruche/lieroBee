@@ -1,0 +1,367 @@
+lieroBee's patch to DOSBox 0.74-3 (Debian's source package dosbox_0.74-3-5): a deterministic capture of LIERO.EXE's
+frames. Copyright (C) 2026 the lieroBee project's contributors. DOSBox is Copyright (C) 2002-2019 The DOSBox Team.
+
+This patch is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Apply with: cd dosbox-0.74-3 && patch -p1 < dosbox-lierobee.patch (text before the first « diff » line is ignored).
+
+diff -ruN orig/src/dos/dos.cpp new/src/dos/dos.cpp
+--- orig/src/dos/dos.cpp	2026-12-05 00:13:41.000000000 +0000
++++ new/src/dos/dos.cpp	2026-12-05 00:19:09.090111876 +0000
+@@ -28,6 +28,8 @@
+ #include "callback.h"
+ #include "regs.h"
+ #include "dos_inc.h"
++
++time_t LIEROBEE_Time(void);
+ #include "setup.h"
+ #include "support.h"
+ #include "serialport.h"
+@@ -1169,7 +1171,7 @@
+ 	
+ 		/* Setup time and date */
+ 		time_t curtime;struct tm *loctime;
+-		curtime = time (NULL);loctime = localtime (&curtime);
++		curtime = LIEROBEE_Time();loctime = localtime (&curtime);
+ 	
+ 		dos.date.day=(Bit8u)loctime->tm_mday;
+ 		dos.date.month=(Bit8u)loctime->tm_mon+1;
+diff -ruN orig/src/dosbox.cpp new/src/dosbox.cpp
+--- orig/src/dosbox.cpp	2019-05-02 17:01:15.000000000 +0000
++++ new/src/dosbox.cpp	2026-12-05 00:19:09.090496914 +0000
+@@ -124,6 +124,7 @@
+ Bit32s ticksDone;
+ Bit32u ticksScheduled;
+ bool ticksLocked;
++int LIEROBEE_Active(void);
+ void increaseticks();
+ 
+ static Bitu Normal_Loop(void) {
+@@ -345,6 +346,7 @@
+ 	ticksRemain=0;
+ 	ticksLast=GetTicks();
+ 	ticksLocked = false;
++	if (LIEROBEE_Active()) ticksLocked = true;
+ 	DOSBOX_SetLoop(&Normal_Loop);
+ 	MSG_Init(section);
+ 
+diff -ruN orig/src/hardware/cmos.cpp new/src/hardware/cmos.cpp
+--- orig/src/hardware/cmos.cpp	2019-05-02 17:01:18.000000000 +0000
++++ new/src/hardware/cmos.cpp	2026-12-05 00:19:09.090315694 +0000
+@@ -24,6 +24,8 @@
+ #include "dosbox.h"
+ #include "timer.h"
+ #include "pic.h"
++
++time_t LIEROBEE_Time(void);
+ #include "inout.h"
+ #include "mem.h"
+ #include "bios_disk.h"
+@@ -134,7 +136,7 @@
+ 	time_t curtime;
+ 	struct tm *loctime;
+ 	/* Get the current time. */
+-	curtime = time (NULL);
++	curtime = LIEROBEE_Time();
+ 
+ 	/* Convert it to local time representation. */
+ 	loctime = localtime (&curtime);
+diff -ruN orig/src/hardware/keyboard.cpp new/src/hardware/keyboard.cpp
+--- orig/src/hardware/keyboard.cpp	2026-12-05 00:13:41.000000000 +0000
++++ new/src/hardware/keyboard.cpp	2026-12-05 00:19:09.089547205 +0000
+@@ -218,6 +218,10 @@
+ 	return status;
+ }
+ 
++void KEYBOARD_AddRaw(Bit8u code) {
++	KEYBOARD_AddBuffer(code);
++}
++
+ void KEYBOARD_AddKey(KBD_KEYS keytype,bool pressed) {
+ 	Bit8u ret=0;bool extend=false;
+ 	switch (keytype) {
+diff -ruN orig/src/hardware/lierobee_capture.h new/src/hardware/lierobee_capture.h
+--- orig/src/hardware/lierobee_capture.h	1970-01-01 00:00:00.000000000 +0000
++++ new/src/hardware/lierobee_capture.h	2026-12-05 00:19:09.094366358 +0000
+@@ -0,0 +1,161 @@
++/* lieroBee's deterministic capture, built into DOSBox 0.74-3 (Debian's source package dosbox_0.74-3-5) by
++   dosbox-lierobee.patch. GPL-2.0-or-later, like DOSBox. Included at the end of src/hardware/vga_draw.cpp.
++
++   Inactive unless the environment gives LIEROBEE_OUT. When active:
++   - DOSBox runs in fast-forward (no wall-clock pacing): emulated time advances only by emulated ticks, at the fixed
++     cycles of the configuration, so what the program sees does not depend on the host's speed or load;
++   - the host's clock is never read: DOS's date, the BIOS tick count and the CMOS clock start at LIEROBEE_EPOCH
++     (seconds since 1970, UTC; default 915192000, 1 January 1999 at noon) and advance with emulated time;
++   - each vertical timer (frame start) gets an index, 1, 2, ...; the key script LIEROBEE_KEYS (lines « FRAME HEX »,
++     FRAME ascending, HEX raw keyboard bytes: set-1 make codes, 0x80|code to release, e0 prefixes as a keyboard
++     sends them) feeds its bytes to the keyboard controller at the start of that frame;
++   - each frame drawn is written: its lines as the VGA draws them (palette indices for 8-bit modes), then 768 bytes,
++     the palette as displayed (the DAC's 6-bit red, green, blue of index i AND the pel mask), as LIEROBEE_OUT/f/<SHA-256
++     of those bytes>.bin, once; and one line « FRAME MS WIDTH HEIGHT BPP SHA256 » in LIEROBEE_OUT/frames.tsv, MS the
++     emulated time of the frame's start in milliseconds;
++   - after frame LIEROBEE_FRAMES has started, the files are closed and DOSBox exits with 0. */
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <errno.h>
++#include <unistd.h>
++#include <sys/stat.h>
++
++#include "lierobee_sha256.c"
++
++void KEYBOARD_AddRaw(Bit8u code);
++
++#define LB_MAXW 2048
++#define LB_MAXH 1024
++
++static struct {
++	int ready, active;
++	char out[900];
++	FILE *index, *keys;
++	unsigned long frame, last, next_frame;
++	char next_hex[256];
++	int has_next, collecting;
++	double start_ms;
++	unsigned width, bytes, lines;
++	unsigned char buf[LB_MAXW * LB_MAXH + 768];
++	time_t epoch;
++} lb;
++
++static void lb_fail(const char *what) {
++	fprintf(stderr, "lierobee: %s\n", what);
++	_exit(3);
++}
++
++static void lb_read_key(void) {
++	char line[300];
++	unsigned long f;
++	lb.has_next = 0;
++	while (lb.keys && fgets(line, sizeof(line), lb.keys)) {
++		if (line[0] == '#' || line[0] == '\n') continue;
++		if (sscanf(line, "%lu %255s", &f, lb.next_hex) != 2 || strlen(lb.next_hex) % 2) lb_fail("bad key line");
++		if (f < lb.next_frame) lb_fail("key lines out of order");
++		lb.next_frame = f;
++		lb.has_next = 1;
++		return;
++	}
++}
++
++static void lb_init(void) {
++	const char *out, *keys, *frames, *epoch;
++	char p[1024];
++	if (lb.ready) return;
++	lb.ready = 1;
++	out = getenv("LIEROBEE_OUT");
++	if (!out || !*out) return;
++	if (strlen(out) >= sizeof(lb.out)) lb_fail("LIEROBEE_OUT too long");
++	strcpy(lb.out, out);
++	snprintf(p, sizeof(p), "%s/f", lb.out);
++	if (mkdir(p, 0777) != 0 && errno != EEXIST) lb_fail("cannot make the frames folder");
++	snprintf(p, sizeof(p), "%s/frames.tsv", lb.out);
++	if (!(lb.index = fopen(p, "w"))) lb_fail("cannot write frames.tsv");
++	keys = getenv("LIEROBEE_KEYS");
++	if (keys && *keys && !(lb.keys = fopen(keys, "r"))) lb_fail("cannot read LIEROBEE_KEYS");
++	frames = getenv("LIEROBEE_FRAMES");
++	lb.last = frames ? strtoul(frames, NULL, 10) : 0;
++	if (!lb.last) lb_fail("LIEROBEE_FRAMES: a positive number of frames");
++	epoch = getenv("LIEROBEE_EPOCH");
++	lb.epoch = (time_t)(epoch ? strtoll(epoch, NULL, 10) : 915192000LL);
++	lb.next_frame = 0;
++	lb_read_key();
++	lb.active = 1;
++}
++
++int LIEROBEE_Active(void) {
++	lb_init();
++	return lb.active;
++}
++
++/* The host's clock, replaced: the epoch plus emulated seconds. */
++time_t LIEROBEE_Time(void) {
++	lb_init();
++	if (!lb.active) return time(NULL);
++	return lb.epoch + (time_t)(PIC_Ticks / 1000);
++}
++
++static void lb_feed(const char *hex) {
++	unsigned v;
++	for (; hex[0] && hex[1]; hex += 2) {
++		if (sscanf(hex, "%2x", &v) != 1) lb_fail("bad key bytes");
++		KEYBOARD_AddRaw((Bit8u)v);
++	}
++}
++
++static void LIEROBEE_FrameStart(void) {
++	lb_init();
++	if (!lb.active) return;
++	lb.frame++;
++	if (lb.frame > lb.last) {
++		if (fclose(lb.index) != 0) lb_fail("cannot close frames.tsv");
++		_exit(0);
++	}
++	lb.collecting = 1;
++	lb.lines = 0;
++	lb.start_ms = PIC_FullIndex();
++	lb.width = (unsigned)vga.draw.width;
++	lb.bytes = lb.width * (vga.draw.bpp == 32 ? 4 : vga.draw.bpp == 16 ? 2 : 1);
++	if (lb.bytes > LB_MAXW) lb.collecting = 0;
++	while (lb.has_next && lb.next_frame == lb.frame) {
++		lb_feed(lb.next_hex);
++		lb_read_key();
++	}
++	if (lb.has_next && lb.next_frame < lb.frame) lb_fail("key line for a frame already past");
++}
++
++static void LIEROBEE_Line(Bitu line, const Bit8u *data) {
++	if (!lb.active || !lb.collecting) return;
++	if (line >= LB_MAXH) { lb.collecting = 0; return; }
++	memcpy(lb.buf + line * lb.bytes, data, lb.bytes);
++	if (line + 1 > lb.lines) lb.lines = (unsigned)line + 1;
++}
++
++static void LIEROBEE_FrameDone(void) {
++	unsigned char digest[32];
++	char hex[65], p[1100];
++	size_t n;
++	unsigned i;
++	FILE *f;
++	struct stat st;
++	if (!lb.active || !lb.collecting) return;
++	lb.collecting = 0;
++	n = (size_t)lb.bytes * lb.lines;
++	for (i = 0; i < 256; i++) {
++		Bit8u m = (Bit8u)(i & vga.dac.pel_mask);
++		lb.buf[n + 3 * i] = vga.dac.rgb[m].red;
++		lb.buf[n + 3 * i + 1] = vga.dac.rgb[m].green;
++		lb.buf[n + 3 * i + 2] = vga.dac.rgb[m].blue;
++	}
++	lierobee_sha256(lb.buf, n + 768, digest);
++	for (i = 0; i < 32; i++) sprintf(hex + 2 * i, "%02x", digest[i]);
++	snprintf(p, sizeof(p), "%s/f/%s.bin", lb.out, hex);
++	if (stat(p, &st) != 0) {
++		if (!(f = fopen(p, "wb")) || fwrite(lb.buf, 1, n + 768, f) != n + 768 || fclose(f) != 0) lb_fail("cannot write a frame");
++	}
++	fprintf(lb.index, "%lu %.6f %u %u %u %s\n", lb.frame, lb.start_ms, lb.width, lb.lines, (unsigned)vga.draw.bpp, hex);
++}
+diff -ruN orig/src/hardware/lierobee_sha256.c new/src/hardware/lierobee_sha256.c
+--- orig/src/hardware/lierobee_sha256.c	1970-01-01 00:00:00.000000000 +0000
++++ new/src/hardware/lierobee_sha256.c	2026-12-05 00:19:09.096155253 +0000
+@@ -0,0 +1,68 @@
++/* SHA-256 (FIPS 180-4), written for lieroBee's harness; checked against hashlib by bee/judge/test_judge.py. */
++#include <stddef.h>
++#include <stdint.h>
++
++#include <stdint.h>
++#include <string.h>
++
++static const uint32_t LB_K[64] = {
++    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
++    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
++    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
++    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
++    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
++    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
++    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
++    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2};
++
++#define LB_ROR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
++
++static void lb_sha_block(uint32_t h[8], const unsigned char *p)
++{
++    uint32_t w[64], a, b, c, d, e, f, g, k, t1, t2;
++    int i;
++    for (i = 0; i < 16; i++)
++        w[i] = (uint32_t)p[4 * i] << 24 | (uint32_t)p[4 * i + 1] << 16 | (uint32_t)p[4 * i + 2] << 8 | p[4 * i + 3];
++    for (i = 16; i < 64; i++) {
++        uint32_t s0 = LB_ROR(w[i - 15], 7) ^ LB_ROR(w[i - 15], 18) ^ (w[i - 15] >> 3);
++        uint32_t s1 = LB_ROR(w[i - 2], 17) ^ LB_ROR(w[i - 2], 19) ^ (w[i - 2] >> 10);
++        w[i] = w[i - 16] + s0 + w[i - 7] + s1;
++    }
++    a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], k = h[7];
++    for (i = 0; i < 64; i++) {
++        t1 = k + (LB_ROR(e, 6) ^ LB_ROR(e, 11) ^ LB_ROR(e, 25)) + ((e & f) ^ (~e & g)) + LB_K[i] + w[i];
++        t2 = (LB_ROR(a, 2) ^ LB_ROR(a, 13) ^ LB_ROR(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
++        k = g, g = f, f = e, e = d + t1, d = c, c = b, b = a, a = t1 + t2;
++    }
++    h[0] += a, h[1] += b, h[2] += c, h[3] += d, h[4] += e, h[5] += f, h[6] += g, h[7] += k;
++}
++
++static void lierobee_sha256(const unsigned char *data, size_t size, unsigned char digest[32])
++{
++    uint32_t h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
++    unsigned char last[128];
++    size_t done = 0, rest, n;
++    uint64_t bits = (uint64_t)size * 8;
++    int i;
++    while (size - done >= 64) {
++        lb_sha_block(h, data + done);
++        done += 64;
++    }
++    rest = size - done;
++    memset(last, 0, sizeof(last));
++    if (rest)
++        memcpy(last, data + done, rest);
++    last[rest] = 0x80;
++    n = rest < 56 ? 64 : 128;
++    for (i = 0; i < 8; i++)
++        last[n - 1 - i] = (unsigned char)(bits >> (8 * i));
++    lb_sha_block(h, last);
++    if (n == 128)
++        lb_sha_block(h, last + 64);
++    for (i = 0; i < 8; i++) {
++        digest[4 * i] = (unsigned char)(h[i] >> 24);
++        digest[4 * i + 1] = (unsigned char)(h[i] >> 16);
++        digest[4 * i + 2] = (unsigned char)(h[i] >> 8);
++        digest[4 * i + 3] = (unsigned char)h[i];
++    }
++}
+diff -ruN orig/src/hardware/vga_draw.cpp new/src/hardware/vga_draw.cpp
+--- orig/src/hardware/vga_draw.cpp	2019-05-02 17:01:17.000000000 +0000
++++ new/src/hardware/vga_draw.cpp	2026-12-05 00:19:09.089512806 +0000
+@@ -25,6 +25,10 @@
+ #include "render.h"
+ #include "../gui/render_scalers.h"
+ #include "vga.h"
++
++static void LIEROBEE_Line(Bitu line, const Bit8u *data);
++static void LIEROBEE_FrameStart(void);
++static void LIEROBEE_FrameDone(void);
+ #include "pic.h"
+ 
+ //#undef C_DEBUG
+@@ -665,6 +669,7 @@
+ static void VGA_DrawPart(Bitu lines) {
+ 	while (lines--) {
+ 		Bit8u * data=VGA_DrawLine( vga.draw.address, vga.draw.address_line );
++		LIEROBEE_Line(vga.draw.lines_done, data);
+ 		RENDER_DrawLine(data);
+ 		vga.draw.address_line++;
+ 		if (vga.draw.address_line>=vga.draw.address_line_total) {
+@@ -689,6 +694,7 @@
+ #ifdef VGA_KEEP_CHANGES
+ 		VGA_ChangesEnd();
+ #endif
++		LIEROBEE_FrameDone();
+ 		RENDER_EndUpdate(false);
+ 	}
+ }
+@@ -754,6 +760,7 @@
+ 
+ static void VGA_VerticalTimer(Bitu /*val*/) {
+ 	vga.draw.delay.framestart = PIC_FullIndex();
++	LIEROBEE_FrameStart();
+ 	PIC_AddEvent( VGA_VerticalTimer, (float)vga.draw.delay.vtotal );
+ 	
+ 	switch(machine) {
+@@ -1498,3 +1505,5 @@
+ 	vga.draw.lines_done = ~0;
+ 	RENDER_EndUpdate(true);
+ }
++
++#include "lierobee_capture.h"

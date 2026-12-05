@@ -1,0 +1,8 @@
+# The pin of the hive (the commit both uses lines of hive.yml name) is the project's trust boundary; the judge, the
+# contract, the reference, the settings and the workflows are the maintainers' to review.
+/.github/ @bidji29
+/hive/ @bidji29
+/bee/ @bidji29
+/include/ @bidji29
+/tools/ @bidji29
+/reference/ @bidji29

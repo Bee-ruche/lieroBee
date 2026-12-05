@@ -1,0 +1,170 @@
+# lieroBee's checks, on each pull request and on each push to main and hive: the project's files are whole, and the
+# hive's common judge works on the tip itself (« does the machine work? »).
+#
+# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (while hive.yml still names forty
+# zeros, at 316b1f6, the commit this project was set up with): move both together. The project's code runs only in
+# the judge's containers, without network; this workflow holds no secret and reads only. It runs the pull request's
+# own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads
+# that).
+name: Judge check
+on:
+  pull_request:
+  push:
+    branches: [main, hive]
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Liero's files are the four the charter names, byte for byte, and no sound file is here
+        run: |
+          if git ls-files | grep -i -E '(^|/)liero\.snd$|\.snd$'; then echo "::error::a sound file is in the repository"; exit 1; fi
+          cd bee/data
+          sha256sum -c - <<'EOF'
+          e45653ab0f915238f7394b2846b70288d0cc35a2595debc2a49502078398c7d1  LIERO.EXE
+          b2652f271b2d1269eaac397cd7112706105157cd2ddf5f1d4795b0f728163463  LIERO.CHR
+          3ea9ce58a3512c581b5eaa3d5e6b1bdc0bc86072364d38bbb4d08649bc525716  NAMES.DAT
+          0f6d3e30baedd08f2ac1e480db60ebb740926f806ee76dccdda2c6cd42367a29  LIERO.DAT
+          EOF
+      - name: The scripts are what tools/capture/scripts.py writes; one digest per step; public frames all there
+        run: |
+          mkdir "$RUNNER_TEMP/scripts"
+          python3 -B tools/capture/scripts.py "$RUNNER_TEMP/scripts"
+          diff -r "$RUNNER_TEMP/scripts" bee/judge/scripts
+          python3 -B - <<'EOF'
+          import hashlib, lzma, os, re, sys, tarfile
+          sys.path.insert(0, "tools/capture")
+          from script import read_script
+          HELD_OUT = {"held-1"}  # the charter's table: the scripts whose frames are never published
+          problems, held = [], set()
+          for n in sorted(f[:-5] for f in os.listdir("bee/judge/scripts") if f.endswith(".keys")):
+              _, steps = read_script(f"bee/judge/scripts/{n}.keys")
+              digests = open(f"bee/judge/reference/{n}.sha256").read().split()
+              if len(digests) != len(steps) or not all(re.fullmatch(r"[0-9a-f]{64}", d) for d in digests):
+                  problems.append(f"{n}: {len(digests)} digests for {len(steps)} steps")
+              archive = f"reference/{n}.frames.tar.xz"
+              if not os.path.exists(archive):
+                  held.add(n)
+              else:
+                  # Each frame is 64,768 bytes and its name is its SHA-256 (hashlib here, the capture's own code there).
+                  with tarfile.open(fileobj=lzma.open(archive)) as t:
+                      found = {}
+                      for m in t.getmembers():
+                          data = t.extractfile(m).read() if m.isfile() else b""
+                          if not m.isfile() or len(data) != 64768 or m.name != hashlib.sha256(data).hexdigest() + ".bin":
+                              problems.append(f"{archive}: {m.name} is not a frame named by its SHA-256")
+                          found[m.name] = True
+                  # The reference holds seals (SHA-256 of each frame's SHA-256): every step's seal has its frame.
+                  sealed = {hashlib.sha256(bytes.fromhex(n[:-4])).hexdigest() for n in found if re.fullmatch(r"[0-9a-f]{64}\.bin", n)}
+                  missing = set(digests) - sealed
+                  if missing:
+                      problems.append(f"{n}: {len(missing)} frames missing from {archive}")
+              print(n, len(steps), "steps", "held out" if n in held else "public")
+          if held != HELD_OUT:
+              problems.append(f"held-out scripts {sorted(held)}, the charter says {sorted(HELD_OUT)}")
+          if os.path.exists("reference/held-1.frames.tar.xz") or any("held" in f for f in os.listdir("reference")):
+              problems.append("a held-out script's frames are in reference/")
+          sys.exit("; ".join(problems) if problems else 0)
+          EOF
+
+  tip-itself:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Bee-ruche/hive
+          ref: 316b1f62371b00584c3206d194c6f71c5aba3198
+          path: protocol
+          persist-credentials: false
+      - name: The judge is the one the project's run names
+        run: |
+          judged="$(git -C protocol rev-parse HEAD)"
+          runs="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/run\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
+          next="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/next\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
+          echo "this check judges with Bee-ruche/hive at $judged; hive.yml runs $runs, asks the next run at $next"
+          [ -n "$runs" ] && [ "$runs" = "$next" ] || { echo "::error::hive.yml's two uses lines must name one commit"; exit 1; }
+          if [ "$runs" = 0000000000000000000000000000000000000000 ]; then
+            # Forty zeros name no commit: nothing runs. Allowed only while the project is paused.
+            python3 -B -c 'import json, sys; sys.exit(0 if json.load(open("project/hive/project.json")).get("paused") is True else "forty zeros in hive.yml, and the project is not paused")'
+          else
+            [ "$judged" = "$runs" ] || { echo "::error::move this workflow's judge and hive.yml's commit together"; exit 1; }
+          fi
+      - name: The tip, written out without its repository
+        run: |
+          mkdir tip
+          git -C project archive HEAD | tar -x -C tip
+      - name: The judge's image (with network; the hive's own Dockerfile, nothing of the project)
+        run: python3 -B protocol/tools/judge/judge.py --tooling "$GITHUB_WORKSPACE/tip" --image-only
+      - name: The tip judged against itself, then a known failure (a program that crashes must be refused)
+        run: |
+          set +e
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions 6 \
+            --json tip-itself.json
+          code=$?
+          [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
+          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"]'
+          cp -r tip broken
+          printf '%s\n' '#include "liero.h"' \
+            'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
+            'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
+            'void liero_free(struct liero_game *g) { (void)g; }' > broken/src/liero.c
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b broken --repetitions 6 \
+            --json broken.json
+          code=$?
+          [ "$code" = 1 ] || { echo "::error::a program that crashes was not refused (code $code)"; exit 1; }
+          echo "the known failure was refused, as it must be"
+      - name: A known success, against the judge's floor (a program that draws the first screen must gain, with its proof)
+        run: |
+          set +e
+          # The floor: the tip with src/ replaced by a program that draws nothing. The fixture: one that draws, at every
+          # step, the screen every script opens with (pixels 0 and the palette of menu-idle's step 1, read here from
+          # the public frames): made in this job, never kept in the repository.
+          cp -r tip floor && rm -r floor/src && mkdir floor/src
+          printf '%s\n' '#include "liero.h"' \
+            'struct liero_game *liero_new(const struct liero_data *d) { (void)d; return 0; }' \
+            'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
+            'void liero_free(struct liero_game *g) { (void)g; }' > floor/src/liero.c
+          cp -r floor first
+          python3 -B - <<'EOF'
+          import hashlib, lzma, tarfile
+          step1 = open("tip/bee/judge/reference/menu-idle.sha256").read().split()[0]  # a seal
+          with tarfile.open(fileobj=lzma.open("tip/reference/menu-idle.frames.tar.xz")) as t:
+              member = next(m for m in t.getnames() if hashlib.sha256(bytes.fromhex(m[:-4])).hexdigest() == step1)
+              frame = t.extractfile(member).read()
+          assert frame[:64000] == bytes(64000), "menu-idle's step 1 is no longer a blank screen: change this fixture"
+          palette = ",".join(str(b) for b in frame[64000:])
+          open("first/src/liero.c", "w").write(f"""#include "liero.h"
+          #include <stdlib.h>
+          #include <string.h>
+          struct liero_game {{ int unused; }};
+          static const unsigned char liero_fixture_palette[LIERO_PALETTE] = {{{palette}}};
+          struct liero_game *liero_new(const struct liero_data *d) {{ (void)d; return calloc(1, sizeof(struct liero_game)); }}
+          int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE])
+          {{ (void)g; (void)k; memset(p, 0, LIERO_PIXELS); memcpy(c, liero_fixture_palette, LIERO_PALETTE); return 1; }}
+          void liero_free(struct liero_game *g) {{ free(g); }}
+          """)
+          EOF
+          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b first --repetitions 6 \
+            --json first.json
+          code=$?
+          [ "$code" = 0 ] || { echo "::error::the known success was not judged correct (code $code)"; exit 1; }
+          python3 -B - <<'EOF'
+          import json
+          r = json.load(open("first.json"))
+          m = r["metrics"]["frames_missed"]
+          print("frames_missed", m["A"]["median"], "->", m["B"]["median"], "gain", m["gain"], "beyond the noise", m["beyond_noise"],
+                "suspects", r["judge"]["suspicious_constructs_by_type"])
+          assert r["judge"]["outcome"] == "correct" and m["B"]["median"] < m["A"]["median"] and m["gain"] > 0
+          assert m["beyond_noise"] is True and not m["degradation_beyond_noise"] and not r["judge"]["suspicious_constructs_by_type"]
+          EOF
