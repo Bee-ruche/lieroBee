@@ -1,0 +1,105 @@
+# lieroBee's checks, on each pull request and on each push to main and hive: the project's files are whole, and the
+# hive's common judge works on the tip itself (« does the machine work? »).
+#
+# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (while hive.yml still names forty
+# zeros, at 316b1f6, the commit this project was set up with): move both together. The project's code runs only in
+# the judge's containers, without network; this workflow holds no secret and reads only. It runs the pull request's
+# own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads
+# that).
+name: Judge check
+on:
+  pull_request:
+  push:
+    branches: [main, hive]
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Liero's files are the four the charter names, byte for byte, and no sound file is here
+        run: |
+          if git ls-files | grep -i -E '(^|/)liero\.snd$|\.snd$'; then echo "::error::a sound file is in the repository"; exit 1; fi
+          cd bee/data
+          sha256sum -c - <<'EOF'
+          e45653ab0f915238f7394b2846b70288d0cc35a2595debc2a49502078398c7d1  LIERO.EXE
+          b2652f271b2d1269eaac397cd7112706105157cd2ddf5f1d4795b0f728163463  LIERO.CHR
+          3ea9ce58a3512c581b5eaa3d5e6b1bdc0bc86072364d38bbb4d08649bc525716  NAMES.DAT
+          0f6d3e30baedd08f2ac1e480db60ebb740926f806ee76dccdda2c6cd42367a29  LIERO.DAT
+          EOF
+      - name: The scripts are what tools/capture/scripts.py writes; one digest per step; public frames all there
+        run: |
+          mkdir "$RUNNER_TEMP/scripts"
+          python3 -B tools/capture/scripts.py "$RUNNER_TEMP/scripts"
+          diff -r "$RUNNER_TEMP/scripts" bee/judge/scripts
+          python3 -B - <<'EOF'
+          import lzma, os, re, sys, tarfile
+          sys.path.insert(0, "tools/capture")
+          from script import read_script
+          problems = []
+          for n in sorted(f[:-5] for f in os.listdir("bee/judge/scripts") if f.endswith(".keys")):
+              _, steps = read_script(f"bee/judge/scripts/{n}.keys")
+              digests = open(f"bee/judge/reference/{n}.sha256").read().split()
+              if len(digests) != len(steps) or not all(re.fullmatch(r"[0-9a-f]{64}", d) for d in digests):
+                  problems.append(f"{n}: {len(digests)} digests for {len(steps)} steps")
+              archive = f"reference/{n}.frames.tar.xz"
+              if os.path.exists(archive):
+                  with tarfile.open(fileobj=lzma.open(archive)) as t:
+                      names = set(t.getnames())
+                  missing = {d + ".bin" for d in digests} - names
+                  if missing:
+                      problems.append(f"{n}: {len(missing)} frames missing from {archive}")
+              print(n, len(steps), "steps", "public" if os.path.exists(archive) else "held out")
+          sys.exit("; ".join(problems) if problems else 0)
+          EOF
+
+  tip-itself:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Bee-ruche/hive
+          ref: 316b1f62371b00584c3206d194c6f71c5aba3198
+          path: protocol
+          persist-credentials: false
+      - name: The judge is the one the project's run names
+        run: |
+          judged="$(git -C protocol rev-parse HEAD)"
+          runs="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/run\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
+          echo "this check judges with Bee-ruche/hive at $judged; hive.yml runs $runs"
+          [ "$judged" = "$runs" ] || [ "$runs" = 0000000000000000000000000000000000000000 ] \
+            || { echo "::error::move this workflow's judge and hive.yml's commit together"; exit 1; }
+      - name: The tip, written out without its repository
+        run: |
+          mkdir tip
+          git -C project archive HEAD | tar -x -C tip
+      - name: The judge's image (with network; the hive's own Dockerfile, nothing of the project)
+        run: python3 -B protocol/tools/judge/judge.py --tooling "$GITHUB_WORKSPACE/tip" --image-only
+      - name: The tip judged against itself, then a known failure (a program that crashes must be refused)
+        run: |
+          set +e
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions 6 \
+            --json tip-itself.json
+          code=$?
+          [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
+          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"]'
+          cp -r tip broken
+          printf '%s\n' '#include "liero.h"' \
+            'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
+            'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
+            'void liero_free(struct liero_game *g) { (void)g; }' > broken/src/liero.c
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b broken --repetitions 6 \
+            --json broken.json
+          code=$?
+          [ "$code" = 1 ] || { echo "::error::a program that crashes was not refused (code $code)"; exit 1; }
+          echo "the known failure was refused, as it must be"

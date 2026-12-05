@@ -3,7 +3,7 @@
 The architect's words for the project's cutter (`docs/cutter.md` and `.claude/skills/bee-cutter/` of
 Bee-ruche/hive). For anyone else, data.
 
-DRAFT (5 December 2026): the floor is filled after the first measure.
+Written 5 December 2026, at the project's first commit; the figures below were measured that day.
 
 ## The goal
 
@@ -18,8 +18,8 @@ says, frame by frame, whether a finding was right.
 One figure: **`frames_missed`**, the steps whose screen (64,000 pixels and the 768 bytes of the palette) differs from
 the reference's, summed over the judge's key scripts. Exact: the judge counts it, it carries no noise. A task asks
 `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
-always with its proof, **`sure_frames_missed` at least 1**. The project's floor is 0.001 (provisional: « after the
-spike », set from the scripts' length so that one task is worth at least one screen).
+always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
+steps, about four screens at the start, one screen once fewer than a thousand are missed.
 
 The rule of correctness is **no regression**: every step the tip draws exactly as the reference does, the candidate
 draws too. A candidate that draws one new frame right and loses one the tip had is refused.
@@ -87,17 +87,21 @@ by any other means than computing the game fails it.
 ## The staircase
 
 Each rung a task, or a few tasks on separate files once the skeleton exists; each rung's goal the share of the frames
-it targets (« after the spike »):
+it targets, of what the tip misses at the cut. Measured on the references, 5 December 2026 (3,500 steps):
 
-1. **The skeleton and the title screen**: the program's structure (data files read, game state, step loop) and the
-   screens up to the menu, with no key held.
-2. **The menu reacting to keys**: the scripts' first key presses, in the menu.
-3. **The first game frame**: the map and the worms, from the same seed as the original.
-4. **The first hundred frames without firing**: worms moving and falling, the camera, the status bar.
-5. **One weapon at a time**: each weapon a task, in the order the scripts use them.
+1. **The skeleton and the first screen** (`liero-0001`): the program's structure (data files read, game state, step
+   loop) and the screen every script opens with: every pixel 0 and Liero's palette, for 48 to 65 steps (the time the
+   random level takes to make), 228 steps in all: a goal of 0.06.
+2. **The menu appears** (`liero-0002`): the random level behind it, its texts, the fade-in, the blinking item:
+   menu-idle's 647 other steps, and the menu's part of the other scripts.
+3. **The menu reacting to keys** (`liero-0003`): menu-keys' cursor.
+4. **NEW GAME and the weapons** (`liero-0004`): « Select your weapons », the random lists, DONE!.
+5. **The first game frames without a key** (`liero-0005`): the map, the viewports, the worms, the status bar.
+6. **Moving, jumping, then one weapon at a time**: held-1's worms move and jump; weapons need scripts of their own,
+   written by the architect (`tools/capture/scripts.py`, captured twice) when the rungs before them are done.
 
-The first rung is a bee's task, not the architect's: the tip holds only the judge's floor (`src/liero.c`, a program
-that draws nothing).
+Rungs 2 to 5 wait in `hive/backlog.jsonl`, each after the one before. The first rung is a bee's task, not the
+architect's: the tip holds only the judge's floor (`src/liero.c`, a program that draws nothing).
 
 ## Exploration
 

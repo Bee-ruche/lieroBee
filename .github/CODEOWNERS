@@ -1,0 +1,3 @@
+# The pin of the hive (the commit both uses lines name) is the project's trust boundary: its maintainers review it.
+/.github/workflows/hive.yml @bidji29
+/.github/CODEOWNERS @bidji29

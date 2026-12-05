@@ -6,7 +6,7 @@
  "published": "main",
  "paused": true,
  "tasks": "hive/tasks.jsonl",
- "check": "",
+ "check": "sh bee/check.sh",
  "protected": [
   "hive/**",
   "bee/**",
