@@ -1,0 +1,70 @@
+{
+ "protocol": 1,
+ "project": "liero",
+ "repo": "Bee-ruche/lieroBee",
+ "branch": "hive",
+ "published": "main",
+ "paused": true,
+ "tasks": "hive/tasks.jsonl",
+ "check": "",
+ "protected": [
+  "hive/**",
+  "bee/**",
+  "include/**",
+  "tools/**",
+  ".github/**",
+  "LICENSE",
+  "README.md"
+ ],
+ "backoff_hours": 0,
+ "deal_hours": 3,
+ "members": {
+  "only": [72140],
+  "deals_per_day": 50
+ },
+ "models": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5"
+ ],
+ "limits": {
+  "files": 20,
+  "changed_lines": 1500,
+  "file_bytes": 262144
+ },
+ "judge": {
+  "kind": "common",
+  "repetitions": 6,
+  "timeout_seconds": 3600,
+  "metrics": [
+   "suspects",
+   "suspects_incomplete_analysis",
+   "suspects_architecture",
+   "suspects_forbidden_call",
+   "suspects_forbidden_symbol",
+   "suspects_instruction",
+   "suspects_bytes",
+   "suspects_section",
+   "suspects_symbol",
+   "suspects_defined_symbol",
+   "suspects_external_call",
+   "suspects_source",
+   "outputs_compared",
+   "gain_frames_missed",
+   "sure_frames_missed",
+   "worse_frames_missed"
+  ],
+  "confirm": ["sure_frames_missed"],
+  "require": [
+   {"name": "suspects", "max": 0},
+   {"name": "worse_frames_missed", "max": 0}
+  ]
+ },
+ "cutter": {
+  "open": 3,
+  "floors": {
+   "gain_frames_missed": 0.001
+  }
+ }
+}
