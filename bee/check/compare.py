@@ -7,11 +7,13 @@ reference, results = sys.argv[1:3]
 total = 0
 for name in sorted(n[:-7] for n in os.listdir(reference) if n.endswith(".sha256")):
     ref = [bytes.fromhex(l) for l in open(os.path.join(reference, name + ".sha256")).read().split()]
-    got = open(os.path.join(results, "h", name), "rb").read()
+    path = os.path.join(results, "h", name)
+    got = open(path, "rb").read() if os.path.exists(path) else b""
     mine = [got[i:i + 32] for i in range(0, len(got), 32)]
-    right = [a == b for a, b in zip(ref, mine)]
+    right = [i < len(mine) and ref[i] == mine[i] for i in range(len(ref))]
     missed = len(ref) - sum(right)
     total += missed
     first = next((i + 1 for i, r in enumerate(right) if not r), None)
-    print(f"{name}: {sum(right)} of {len(ref)} steps drawn right" + (f", first missed: step {first}" if first else ""))
+    note = "" if len(mine) == len(ref) else f" (the harness wrote {len(mine)} of {len(ref)} steps: did the program crash?)"
+    print(f"{name}: {sum(right)} of {len(ref)} steps drawn right" + (f", first missed: step {first}" if first else "") + note)
 print(f"frames_missed: {total}")

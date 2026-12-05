@@ -41,7 +41,7 @@ def read_script(text, name):
     the key whose set-1 make code is k, or k - 128 after the prefix 0xE0), each holding those keys for COUNT steps;
     « # » begins a comment. Returns (epoch, the keys of every step, KEYS bytes each, joined).
     tools/capture/script.py reads the same format."""
-    epoch, steps = None, []
+    epoch, steps, count = None, [], 0
     for number, line in enumerate(text.splitlines(), 1):
         line = line.split("#", 1)[0].strip()
         if not line:
@@ -55,6 +55,9 @@ def read_script(text, name):
         m = KEY_LINE.fullmatch(line)
         if not m:
             raise JudgeError(f"script {name}, line {number}: « COUNT KEYS » expected")
+        count += int(m.group(1))
+        if count > MAX_STEPS:
+            raise JudgeError(f"script {name}: more than {MAX_STEPS} steps")
         steps.append(bytes.fromhex(m.group(2)) * int(m.group(1)))
     keys = b"".join(steps)
     if epoch is None or not 1 <= len(keys) // KEYS <= MAX_STEPS:

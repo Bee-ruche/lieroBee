@@ -6,7 +6,13 @@
    how the reference frames were made; this file says only how the harness calls the program.
 
    Every external name of the program begins with liero_ (the judge's namespace). The program reads no file, no clock
-   and no environment, and writes nothing: everything it needs comes through these calls. */
+   and no environment, and writes nothing: everything it needs comes through these calls. It calls nothing of the C
+   library but memory and strings (memcpy, memmove, memset, memcmp, malloc, calloc, realloc, free, strlen, abort).
+
+   One process plays every script, one game after the other, in an order that changes from one run to the next: a
+   game keeps all its state in its struct liero_game, and leaves nothing behind (no static variable one game changes
+   and the next reads), or the same script draws differently in two runs and the judge refuses the program. A
+   program's memory is its own: it never reads or writes outside what it allocated and the buffers it is given. */
 
 #ifndef LIERO_H
 #define LIERO_H
@@ -47,7 +53,7 @@ struct liero_game *liero_new(const struct liero_data *data);
 
 /* One step: the keys held during it, and the screen. pixels and palette are the screen's memory: the same two buffers
    at every call of a game, keeping between calls what the program left there (all zero before the first step).
-   Returns 1 when the step shows a frame (the buffers then hold it), 0 when it shows none. */
+   Returns 1 (any value but 0) when the step shows a frame (the buffers then hold it), 0 when it shows none. */
 int liero_step(struct liero_game *game, const unsigned char keys[LIERO_KEYS], unsigned char pixels[LIERO_PIXELS],
                unsigned char palette[LIERO_PALETTE]);
 

@@ -26,7 +26,13 @@ draws too. A candidate that draws one new frame right and loses one the tip had 
 
 Because the gain is a share of what the tip still misses, the same frames are a larger share as the tip improves:
 the cutter computes each task's `min` from the frames it targets and the tip's `frames_missed` at the time of the cut
-(the tally gives it), never from an older figure.
+(the tally gives it), never from an older figure. When the tip misses nothing, there is no gain left to ask: the
+project is done for its scripts, and new scripts (a weapon, a level) are the architect's to capture.
+
+**Time.** The judge plays every script about nine times for each side (verification, a warm-up, six repetitions, and
+once more apart); a judgement has 900 seconds (`judge.timeout_seconds`), and the floor takes 7. A program that plays
+the 3,500 steps of all the scripts in more than about 30 seconds risks being refused as too slow: every task's worker
+keeps its program well under that (`sh bee/check.sh` shows the time it takes).
 
 ## The contract
 
@@ -75,7 +81,15 @@ by any other means than computing the game fails it.
 - **Never stored frames.** The program computes each screen from the data files and the keys. A table of screens, of
   frame digests, or of anything recorded from the reference, an emulator of LIERO.EXE's machine code, or LIERO.EXE's
   code embedded in any form, is never accepted, whatever the judge says: the maintainers read every accepted commit
-  before it is published (the architect's guide of Bee-ruche/hive, section 9), and revert such work.
+  before it is published (the architect's guide of Bee-ruche/hive, section 9), and revert such work. The same holds
+  for a program that draws one screen for every step (the first rung's 228 steps can be had that way): a task is
+  accepted for a structure the next tasks can grow, which the maintainers read.
+- **Never a program that reaches outside its own memory.** The program runs in the harness's process (the judge gives
+  each run one process): it could, by corrupting memory or calling the C library behind the judge's back, change
+  what the harness writes, and pass the held-out script with its public digests. The harness writes each step's
+  digest as soon as the step returns, so that no digest waits in memory; beyond that, the defence is the
+  maintainers' reading: pointer arithmetic outside the program's own buffers, addresses taken from the C library or
+  the harness, or system calls by hand are refused on sight.
 - **Never code from OpenLiero or lierolibre.** They are other people's reconstructions; copying them is forbidden
   here, translated or not. No mechanical similarity check runs: OpenLiero has no licence that lets the judge's image
   hold it, and a C++ to C translation defeats token matching. The defence is the maintainers' reading, and a task's

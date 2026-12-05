@@ -21,6 +21,7 @@
 #include "sha256.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -81,6 +82,34 @@ static void write_output(const char *folder, const char *name, const void *data,
         die("cannot write", p);
 }
 
+/* An output file opened for writing as the program runs (h/NAME): its descriptor. */
+static int open_output(const char *folder, const char *name)
+{
+    char p[4096];
+    int fd;
+    snprintf(p, sizeof(p), "%s/%s", outputs, folder);
+    if (mkdir(p, 0777) != 0 && errno != EEXIST)
+        die("cannot make the folder", p);
+    snprintf(p, sizeof(p), "%s/%s/%s", outputs, folder, name);
+    fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (fd < 0)
+        die("cannot write", p);
+    return fd;
+}
+
+static void write_all(int fd, const unsigned char *data, size_t length, const char *name)
+{
+    while (length) {
+        ssize_t w = write(fd, data, length);
+        if (w < 0 && errno == EINTR)
+            continue;
+        if (w <= 0)
+            die("cannot write", name);
+        data += w;
+        length -= (size_t)w;
+    }
+}
+
 static unsigned long u32(const unsigned char *p)
 {
     return (unsigned long)p[0] | (unsigned long)p[1] << 8 | (unsigned long)p[2] << 16 | (unsigned long)p[3] << 24;
@@ -110,9 +139,9 @@ static void play_one(const char *name)
     struct liero_data data;
     struct liero_game *game;
     unsigned long steps, i;
-    unsigned char *screen, *digests;
+    unsigned char *screen;
     char status[64];
-    int k;
+    int k, fd;
     if (n < 16 || memcmp(bundle, "LIEROBE1", 8) != 0)
         die("not a lieroBee bundle", name);
     {
@@ -134,22 +163,27 @@ static void play_one(const char *name)
         die("bundle: bad steps", name);
     /* The screen's memory, pixels then palette, contiguous so that one digest covers both; zero before step 1. */
     screen = (unsigned char *)calloc(1, LIERO_PIXELS + LIERO_PALETTE);
-    digests = (unsigned char *)calloc(steps, 32);
-    if (!screen || !digests)
+    if (!screen)
         die("out of memory", name);
+    /* Each step's digest goes to the output file as soon as the step returns, by the harness's own write, and is never
+       kept in memory between two calls into the program: the program runs in this process and could change what the
+       harness holds, but not what the kernel already has (the charter, "Never": no program reaches the harness). */
+    fd = open_output("h", name);
     game = liero_new(&data);
-    for (i = 0; game && i < steps; i++) {
-        unsigned char keys[LIERO_KEYS];
-        memcpy(keys, bundle + at + i * LIERO_KEYS, LIERO_KEYS); /* a copy: the program cannot reach later steps' keys */
-        if (liero_step(game, keys, screen, screen + LIERO_PIXELS))
-            lierobee_sha256(screen, LIERO_PIXELS + LIERO_PALETTE, digests + i * 32);
+    for (i = 0; i < steps; i++) {
+        unsigned char keys[LIERO_KEYS], digest[32];
+        memset(digest, 0, sizeof(digest));
+        memcpy(keys, bundle + at + i * LIERO_KEYS, LIERO_KEYS); /* the program is given this step's keys alone */
+        if (game && liero_step(game, keys, screen, screen + LIERO_PIXELS))
+            lierobee_sha256(screen, LIERO_PIXELS + LIERO_PALETTE, digest);
+        write_all(fd, digest, sizeof(digest), name);
     }
+    if (close(fd) != 0)
+        die("cannot write", name);
     k = snprintf(status, sizeof(status), "%d %lu\n", game ? 0 : 1, steps);
     liero_free(game);
-    write_output("h", name, digests, steps * 32);
     write_output("e", name, status, (size_t)k);
     free(screen);
-    free(digests);
     free(bundle);
 }
 
