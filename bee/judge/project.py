@@ -1,0 +1,176 @@
+"""lieroBee's plug-in for the hive's common judge (tools/judge/ of Bee-ruche/hive, docs/common-judge.md).
+
+The program is Liero 1.33 rebuilt in C. The judge feeds it Liero's own data files and a key script, step by step; the
+harness (execution.c, compiled from the tip) writes the SHA-256 of the screen at each step. The reference is what
+LIERO.EXE itself drew in a deterministic DOSBox, made once (tools/capture/, the charter's "The contract"), kept as one
+digest per step in bee/judge/reference/.
+
+The rule of correctness is no regression against the reference: every step the tip (A) draws exactly as the reference
+does, the candidate (B) draws exactly as well. The figure is frames_missed, the steps whose screen differs from the
+reference, summed over the scripts: exact, read by this plug-in on the harness's digests, lower is better. The common
+judge's rule that B's outputs are A's, byte for byte, is replaced here by that rule (agreed with the hive's builder,
+4 December 2026); everything else of the common judge holds.
+
+Nothing here runs anything: the plug-in reads the tip's files and the containers' outputs, through reading.Outputs.
+"""
+
+import os
+import re
+
+from inputs import Input
+from reading import JudgeError, Refusal
+
+DIGEST = 32
+NO_FRAME = bytes(DIGEST)
+MAX_STEPS = 200000
+MAX_FILE = 16 << 20
+DATA = ("LIERO.EXE", "LIERO.CHR", "NAMES.DAT", "LIERO.DAT")  # the order of the bundle and of struct liero_data
+DATA_FOLDER = "bee/data"
+SCRIPTS = "bee/judge/scripts"
+REFERENCE = "bee/judge/reference"
+SCRIPT_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
+KEY_LINE = re.compile(r"([1-9][0-9]{0,5}) ([0-9a-f]{32})")
+DIGEST_LINE = re.compile(r"[0-9a-f]{64}")
+
+
+def read_script(text, name):
+    """A key script: lines « COUNT KEYS » (KEYS: 128 bits in 32 hexadecimal digits, byte 0 first), each holding those
+    keys for COUNT steps; « # » begins a comment. Returns the keys of every step, 16 bytes each, joined."""
+    steps = []
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        m = KEY_LINE.fullmatch(line)
+        if not m:
+            raise JudgeError(f"script {name}, line {number}: « COUNT KEYS » expected")
+        steps.append(bytes.fromhex(m.group(2)) * int(m.group(1)))
+    keys = b"".join(steps)
+    if not 1 <= len(keys) // 16 <= MAX_STEPS:
+        raise JudgeError(f"script {name}: between 1 and {MAX_STEPS} steps")
+    return keys
+
+
+def read_reference(text, name):
+    """One line per step: the SHA-256 of the reference's screen (pixels then palette), 64 zeros for a step that shows
+    no frame."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines or any(not DIGEST_LINE.fullmatch(line) for line in lines):
+        raise JudgeError(f"reference {name}: one SHA-256 per line, in lower-case hexadecimal")
+    return b"".join(bytes.fromhex(line) for line in lines)
+
+
+class Project:
+    NAME = "liero"
+    PACKAGES = []  # the common image's compiler is enough
+    SOURCES = ["src/*.c", "src/*.h", "include/liero.h"]
+    REQUIRED_SOURCES = ["include/liero.h"]
+    TOOLING = ["bee/judge"]
+    BASE_HEADERS = ["include/liero.h"]
+    BUILD = "bee/judge/build.sh"
+    PREFIXES = ("liero_",)
+    ALLOWED = ()
+    SIDES = ("s",)
+    # One scenario: the scripts played again, so that frames_missed is read on timed outputs and carries its proof
+    # (a fixed metric no scenario returns is verification_only, never beyond the noise: judge.py, ruche-0117).
+    SCENARIOS = {"play": "s"}
+    INSTRUCTIONS = ()
+    METRICS = [("frames_missed", "lower", "frames")]
+    METHOD = {
+        "frames_missed": "steps whose screen (64,000 pixels and 768 palette bytes) differs from the reference's, "
+                         "summed over the scripts; SHA-256 by the tip's harness, compared by the plug-in; exact",
+        "rule": "no regression against the reference: every step the tip draws as the reference does, the candidate "
+                "draws too (replaces « B's outputs are A's »)",
+        "inputs": "the key scripts as they are at every repetition: a script cannot be perturbed without new "
+                  "reference frames",
+    }
+
+    def __init__(self, options):
+        if options:
+            raise JudgeError("unknown options: " + ", ".join(sorted(options)))
+        self.VERIFICATION = {"rule": "no regression against the reference (frames drawn by the tip stay drawn)"}
+
+    # -------------------------------------------------------------- inputs
+
+    def corpus(self, tooling):
+        """For each script of the tip, two entries: (s_<name>, the bundle the harness reads) and (r_<name>, its
+        reference digests). Every file read here is the tip's own (protected)."""
+        def read(relative, limit=MAX_FILE):
+            path = os.path.join(tooling, relative)
+            if os.path.islink(path) or not os.path.isfile(path) or os.path.getsize(path) > limit:
+                raise JudgeError(f"{relative}: missing, a link, or too large in the tip")
+            with open(path, "rb") as f:
+                return f.read()
+
+        data = b"LIEROBE1" + b"".join(len(d).to_bytes(4, "little") + d
+                                      for d in (read(f"{DATA_FOLDER}/{n}") for n in DATA))
+        names = sorted(n[:-5] for n in os.listdir(os.path.join(tooling, SCRIPTS)) if n.endswith(".keys"))
+        if not names:
+            raise JudgeError(f"no script in {SCRIPTS}")
+        corpus = []
+        for name in names:
+            if not SCRIPT_NAME.fullmatch(name):
+                raise JudgeError(f"script name: {name!r}")
+            keys = read_script(read(f"{SCRIPTS}/{name}.keys").decode("ascii"), name)
+            reference = read_reference(read(f"{REFERENCE}/{name}.sha256").decode("ascii"), name)
+            steps = len(keys) // 16
+            if len(reference) != steps * DIGEST:
+                raise JudgeError(f"reference {name}: {len(reference) // DIGEST} digests for {steps} steps")
+            corpus += [(f"s_{name}", data + steps.to_bytes(4, "little") + keys), (f"r_{name}", reference)]
+        return corpus
+
+    def inputs_of(self, corpus):
+        references = {n[2:]: d for n, d in corpus if n.startswith("r_")}
+        return [Input("s", n[2:], d, len(d), references[n[2:]]) for n, d in corpus if n.startswith("s_")]
+
+    def verification(self, rng, corpus):
+        return self.inputs_of(corpus)
+
+    def repetition(self, rng, corpus):
+        return self.inputs_of(corpus)
+
+    def instructions(self, rng, corpus, prefix):
+        return []
+
+    # -------------------------------------------------------------- verification
+
+    def digests(self, outputs, e, root, blame):
+        """The harness's digests of one input, checked for shape; `blame` is JudgeError for the tip, Refusal for B."""
+        steps = len(e.expected) // DIGEST
+        h = outputs.require("s", f"{root}h/{e.name}")
+        code, written = outputs.status("s", f"{root}e/{e.name}")
+        if len(h) != steps * DIGEST or written != steps or code not in (0, 1):
+            raise blame(f"{e.name}: the harness's outputs are not whole ({len(h) // DIGEST} digests, status {code} "
+                        f"{written}, for {steps} steps)")
+        return h
+
+    def missed(self, h, reference):
+        return sum(h[i:i + DIGEST] != reference[i:i + DIGEST] for i in range(0, len(reference), DIGEST))
+
+    def correct(self, a, b, e, root=""):
+        """The rule, the same in every mode: B draws, exactly as the reference, every step A draws so. Returns the
+        steps B misses."""
+        ha, hb, ref = self.digests(a, e, root, JudgeError), self.digests(b, e, root, Refusal), e.expected
+        for i in range(0, len(ref), DIGEST):
+            if ha[i:i + DIGEST] == ref[i:i + DIGEST] != hb[i:i + DIGEST]:
+                raise Refusal(f"{e.name}: step {i // DIGEST + 1} is drawn by the tip as the reference draws it, "
+                              f"not by the candidate")
+        return self.missed(hb, ref)
+
+    def verify(self, a, b, inputs):
+        for e in inputs:
+            self.correct(a, b, e)
+        return len(inputs)
+
+    def fixed(self, outputs, corpus):
+        missed = 0
+        for e in self.inputs_of(corpus):
+            missed += self.missed(self.digests(outputs, e, "", JudgeError), e.expected)
+        return {"frames_missed": missed}
+
+    def scenario(self, s, a, b, inputs, measurement):
+        """Each output of the scenario is checked by the rule of correctness; frames_missed is read again on the timed
+        outputs (it replaces fixed()'s, read on verification), so that it carries its proof."""
+        mine = [e for e in inputs if e.side == self.SCENARIOS[s]]
+        missed = sum(self.correct(a, b, e, f"{s}/") for e in mine)
+        return {"frames_missed": missed}, len(mine)
