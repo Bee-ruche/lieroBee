@@ -2,7 +2,7 @@
 # lieroBee's quick check, for a worker, in the project's sandbox (bee/sandbox/): builds src/*.c with the judge's own
 # harness (bee/judge/execution.c, as bee/judge/build.sh does), plays every script twice, in two orders, and compares
 # each step's screen with the reference digests (bee/judge/reference/). It prints, per script, the steps drawn right,
-# the first step missed, and frames_missed, the judge's figure (held-out scripts included: their digests are public,
+# the first step missed, and frames_missed, the judge's figure (held-out scripts included: their seals are public,
 # their frames are not). It also says what the judge would refuse before it measures anything: an external name
 # without the prefix liero_, a call outside memory and strings, and a game that leaves state for the next (two orders
 # that draw differently). Writes in $TMPDIR (or /tmp) alone. Exit 0 when all is well, 1 otherwise.

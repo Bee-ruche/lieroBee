@@ -3,7 +3,7 @@
 The program is Liero 1.33 rebuilt in C. The judge feeds it Liero's own data files and a key script, step by step; the
 harness (execution.c, compiled from the tip) writes the SHA-256 of the screen at each step. The reference is what
 LIERO.EXE itself drew in a deterministic DOSBox, made once (tools/capture/, the charter's "The contract"), kept as one
-digest per step in bee/judge/reference/.
+seal per step (the SHA-256 of the screen's SHA-256: seal() below) in bee/judge/reference/.
 
 The rule of correctness is no regression against the reference: every step the tip (A) draws exactly as the reference
 does, the candidate (B) draws exactly as well. The figure is frames_missed, the steps whose screen differs from the
@@ -14,6 +14,7 @@ judge's rule that B's outputs are A's, byte for byte, is replaced here by that r
 Nothing here runs anything: the plug-in reads the tip's files and the containers' outputs, through reading.Outputs.
 """
 
+import hashlib
 import os
 import re
 
@@ -65,9 +66,17 @@ def read_script(text, name):
     return epoch, keys
 
 
+def seal(digests):
+    """Each 32-byte digest of a screen replaced by its own SHA-256. The reference keeps only sealed digests: a step's
+    seal tells whether a screen is right, but gives nothing a program could write in its place, since only the frame
+    itself gives the digest whose SHA-256 the seal is. The program runs in the harness's process and could change
+    what the harness writes (the charter, "Never"); with sealed references, the held-out script still holds out."""
+    return b"".join(hashlib.sha256(digests[i:i + DIGEST]).digest() for i in range(0, len(digests), DIGEST))
+
+
 def read_reference(text, name):
-    """One line per step: the SHA-256 of the reference's screen (pixels then palette), 64 zeros for a step that shows
-    no frame."""
+    """One line per step: the seal of the reference's screen, SHA-256 of the SHA-256 of its 64,768 bytes (pixels then
+    palette)."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines or any(not DIGEST_LINE.fullmatch(line) for line in lines):
         raise JudgeError(f"reference {name}: one SHA-256 per line, in lower-case hexadecimal")
@@ -92,7 +101,8 @@ class Project:
     METRICS = [("frames_missed", "lower", "frames")]
     METHOD = {
         "frames_missed": "steps whose screen (64,000 pixels and 768 palette bytes) differs from the reference's, "
-                         "summed over the scripts; SHA-256 by the tip's harness, compared by the plug-in; exact",
+                         "summed over the scripts; SHA-256 by the tip's harness, sealed (SHA-256 again) and compared "
+                         "by the plug-in; exact",
         "rule": "no regression against the reference: every step the tip draws as the reference does, the candidate "
                 "draws too (replaces « B's outputs are A's »)",
         "inputs": "the key scripts as they are at every repetition: a script cannot be perturbed without new "
@@ -149,14 +159,15 @@ class Project:
     # -------------------------------------------------------------- verification
 
     def digests(self, outputs, e, root, blame):
-        """The harness's digests of one input, checked for shape; `blame` is JudgeError for the tip, Refusal for B."""
+        """The harness's digests of one input, checked for shape, then sealed as the reference is (SEAL); `blame` is
+        JudgeError for the tip, Refusal for B."""
         steps = len(e.expected) // DIGEST
         h = outputs.require("s", f"{root}h/{e.name}")
         code, written = outputs.status("s", f"{root}e/{e.name}")
         if len(h) != steps * DIGEST or written != steps or code not in (0, 1):
             raise blame(f"{e.name}: the harness's outputs are not whole ({len(h) // DIGEST} digests, status {code} "
                         f"{written}, for {steps} steps)")
-        return h
+        return seal(h)
 
     def missed(self, h, reference):
         return sum(h[i:i + DIGEST] != reference[i:i + DIGEST] for i in range(0, len(reference), DIGEST))

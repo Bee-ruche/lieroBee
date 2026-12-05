@@ -1,4 +1,4 @@
-/* SHA-256 (FIPS 180-4), written for lieroBee's harness; checked against hashlib by bee/judge/test_judge.py. */
+/* SHA-256 (FIPS 180-4), written for lieroBee's harness; checked against hashlib by .github/workflows/judge-check.yml. */
 #include "sha256.h"
 
 #include <stdint.h>

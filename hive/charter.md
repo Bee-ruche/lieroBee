@@ -62,8 +62,9 @@ byte.
 
 ## The scripts and the reference
 
-`tools/capture/scripts.py` is the source of the scripts (`bee/judge/scripts/*.keys`); their digests are in
-`bee/judge/reference/` (one SHA-256 per step).
+`tools/capture/scripts.py` is the source of the scripts (`bee/judge/scripts/*.keys`); their seals are in
+`bee/judge/reference/`: one per step, the SHA-256 of the SHA-256 of the step's frame. A seal tells whether a screen is
+right, and gives nothing a program could put in the screen's place: only the frame gives the digest it seals.
 
 | Script | Steps | Epoch | What it plays | Frames |
 | --- | --- | --- | --- | --- |
@@ -72,9 +73,9 @@ byte.
 | `game-start` | 1,100 | 930000017 | NEW GAME, both players' weapons DONE!, the game with no key | public |
 | `held-1` | 1,000 | 951234567 | the menu, NEW GAME, weapons randomized and chosen, worms moving and jumping | **never published** |
 
-A public script's archive holds its distinct frames, `<SHA-256>.bin`; its `.sha256` file says which frame each step
-shows. A held-out script's frames are never published, only their digests: a program that draws the public scripts
-by any other means than computing the game fails it.
+A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
+seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
+only their seals: a program that draws the public scripts by any other means than computing the game fails it.
 
 ## Never
 
@@ -86,10 +87,10 @@ by any other means than computing the game fails it.
   accepted for a structure the next tasks can grow, which the maintainers read.
 - **Never a program that reaches outside its own memory.** The program runs in the harness's process (the judge gives
   each run one process): it could, by corrupting memory or calling the C library behind the judge's back, change
-  what the harness writes, and pass the held-out script with its public digests. The harness writes each step's
-  digest as soon as the step returns, so that no digest waits in memory; beyond that, the defence is the
-  maintainers' reading: pointer arithmetic outside the program's own buffers, addresses taken from the C library or
-  the harness, or system calls by hand are refused on sight.
+  what the harness writes. It gains nothing on the held-out script, whose seals give no digest to write; on the public
+  scripts it would be a replayer. The harness writes each step's digest as soon as the step returns, and the
+  maintainers' reading refuses on sight pointer arithmetic outside the program's own buffers, addresses taken from the
+  C library or the harness, and system calls by hand.
 - **Never code from OpenLiero or lierolibre.** They are other people's reconstructions; copying them is forbidden
   here, translated or not. No mechanical similarity check runs: OpenLiero has no licence that lets the judge's image
   hold it, and a C++ to C translation defeats token matching. The defence is the maintainers' reading, and a task's

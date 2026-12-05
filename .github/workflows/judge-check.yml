@@ -60,7 +60,9 @@ jobs:
                           if not m.isfile() or len(data) != 64768 or m.name != hashlib.sha256(data).hexdigest() + ".bin":
                               problems.append(f"{archive}: {m.name} is not a frame named by its SHA-256")
                           found[m.name] = True
-                  missing = {d + ".bin" for d in digests} - set(found)
+                  # The reference holds seals (SHA-256 of each frame's SHA-256): every step's seal has its frame.
+                  sealed = {hashlib.sha256(bytes.fromhex(n[:-4])).hexdigest() for n in found if re.fullmatch(r"[0-9a-f]{64}\.bin", n)}
+                  missing = set(digests) - sealed
                   if missing:
                       problems.append(f"{n}: {len(missing)} frames missing from {archive}")
               print(n, len(steps), "steps", "held out" if n in held else "public")
@@ -135,10 +137,11 @@ jobs:
             'void liero_free(struct liero_game *g) { (void)g; }' > floor/src/liero.c
           cp -r floor first
           python3 -B - <<'EOF'
-          import lzma, tarfile
-          step1 = open("tip/bee/judge/reference/menu-idle.sha256").read().split()[0]
+          import hashlib, lzma, tarfile
+          step1 = open("tip/bee/judge/reference/menu-idle.sha256").read().split()[0]  # a seal
           with tarfile.open(fileobj=lzma.open("tip/reference/menu-idle.frames.tar.xz")) as t:
-              frame = t.extractfile(step1 + ".bin").read()
+              member = next(m for m in t.getnames() if hashlib.sha256(bytes.fromhex(m[:-4])).hexdigest() == step1)
+              frame = t.extractfile(member).read()
           assert frame[:64000] == bytes(64000), "menu-idle's step 1 is no longer a blank screen: change this fixture"
           palette = ",".join(str(b) for b in frame[64000:])
           open("first/src/liero.c", "w").write(f"""#include "liero.h"

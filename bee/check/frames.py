@@ -2,6 +2,7 @@
 program's (built from the objects bee/check.sh left), and how many pixels and palette entries differ.
 usage (after sh bee/check.sh): python3 bee/check/frames.py <script> <step>; the PNGs go to $TMPDIR/lierobee-check/."""
 import glob
+import hashlib
 import lzma
 import os
 import struct
@@ -26,11 +27,13 @@ def png(frame, path):
     print("wrote", path)
 
 
-digest = open(f"bee/judge/reference/{name}.sha256").read().split()[step - 1]
+seal = open(f"bee/judge/reference/{name}.sha256").read().split()[step - 1]  # SHA-256 of the frame's SHA-256
 reference = None
 if os.path.exists(f"reference/{name}.frames.tar.xz"):
     with tarfile.open(fileobj=lzma.open(f"reference/{name}.frames.tar.xz")) as t:
-        reference = t.extractfile(digest + ".bin").read()
+        # The archive names each frame by its own SHA-256: the one whose SHA-256 is the step's seal.
+        member = next(m for m in t.getnames() if hashlib.sha256(bytes.fromhex(m[:-4])).hexdigest() == seal)
+        reference = t.extractfile(member).read()
     png(reference, os.path.join(out, f"{name}-{step}-reference.png"))
 else:
     print(f"{name}: a held-out script, its frames are not published")

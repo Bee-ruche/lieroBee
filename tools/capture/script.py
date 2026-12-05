@@ -2,8 +2,9 @@
 
   script.py events SCRIPT EVENTS   writes the capture's key events for SCRIPT and prints « EPOCH FRAMES »
   script.py reference SCRIPT CAPTURE OUT.sha256 [FRAMES_FOLDER]
-                                   the reference of SCRIPT from one capture: one SHA-256 per step; with
-                                   FRAMES_FOLDER, each distinct frame copied there as <SHA-256>.bin
+                                   the reference of SCRIPT from one capture: one seal per step (the SHA-256
+                                   of the frame's SHA-256); with FRAMES_FOLDER, each distinct frame copied there
+                                   as <SHA-256 of the frame>.bin
 
 A script (bee/judge/scripts/*.keys): « epoch SECONDS », then « COUNT KEYS » lines (bee/judge/project.py,
 read_script). The capture runs LIERO.EXE /n from DOS; its text screen ("Press any key...") is dismissed by Space at
@@ -12,6 +13,7 @@ frame PRELUDE (released 6 frames later), the same in every capture; step 1 is th
 frame's start. A frame (f/<SHA-256>.bin of the capture) is the 64,000 pixels then the 768 palette bytes: the bytes the
 judge's harness digests.
 """
+import hashlib
 import os
 import re
 import shutil
@@ -76,7 +78,8 @@ def reference(script, capture, out, frames=None):
             sys.exit(f"{capture}: step {s} (frame {FIRST + s - 1}) is {r}, not a 320x200 frame")
         digests.append(r[3])
     with open(out, "w", encoding="ascii") as f:
-        f.write("\n".join(digests) + "\n")
+        # Sealed: the SHA-256 of each frame's SHA-256 (bee/judge/project.py, seal); the frames keep their own names.
+        f.write("\n".join(hashlib.sha256(bytes.fromhex(d)).hexdigest() for d in digests) + "\n")
     if frames:
         os.makedirs(frames, exist_ok=True)
         for d in sorted(set(digests)):
