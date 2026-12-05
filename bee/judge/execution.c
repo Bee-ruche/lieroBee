@@ -6,8 +6,9 @@
 
    Usage: execution, without argument; descriptor 0 carries a line « <mode> <input_folder> <output_folder> »
    (docs/common-judge.md of the hive). <input_folder>/list: « s NAME SIZE », the bundle s/NAME:
-     "LIEROBE1", then four files (LIERO.EXE, LIERO.CHR, NAMES.DAT, LIERO.DAT), each a 32-bit little-endian size and
-     its bytes, then a 32-bit step count n (1..MAX_STEPS) and n x 16 bytes of keys, and nothing after.
+     "LIEROBE1", the clock (64-bit little-endian, signed: struct liero_data.start_time), then four files
+     (LIERO.EXE, LIERO.CHR, NAMES.DAT, LIERO.DAT), each a 32-bit little-endian size and its bytes, then a 32-bit
+     step count n (1..MAX_STEPS) and n x LIERO_KEYS (32) bytes of keys, and nothing after.
    For each input, whatever the mode (verify or play), it writes:
      h/NAME  n x 32 bytes: for each step, SHA-256 of the 64,000 pixels then the 768 palette bytes when the step shows
              a frame, 32 zero bytes when it shows none;
@@ -104,7 +105,7 @@ static struct liero_file take_file(const unsigned char *b, size_t n, size_t *at,
 
 static void play_one(const char *name)
 {
-    size_t n, at = 8;
+    size_t n, at = 16;
     unsigned char *bundle = read_input(name, &n);
     struct liero_data data;
     struct liero_game *game;
@@ -112,8 +113,15 @@ static void play_one(const char *name)
     unsigned char *screen, *digests;
     char status[64];
     int k;
-    if (n < 8 || memcmp(bundle, "LIEROBE1", 8) != 0)
+    if (n < 16 || memcmp(bundle, "LIEROBE1", 8) != 0)
         die("not a lieroBee bundle", name);
+    {
+        unsigned long long t = 0;
+        int b;
+        for (b = 7; b >= 0; b--)
+            t = t << 8 | bundle[8 + b];
+        data.start_time = (long long)t;
+    }
     data.exe = take_file(bundle, n, &at, name);
     data.chr = take_file(bundle, n, &at, name);
     data.names = take_file(bundle, n, &at, name);

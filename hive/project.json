@@ -11,6 +11,7 @@
   "hive/**",
   "bee/**",
   "include/**",
+  "reference/**",
   "tools/**",
   ".github/**",
   "LICENSE",

@@ -1,4 +1,6 @@
-"""Writes lieroBee's hooks into a copy of DOSBox 0.74-3's source (Debian dosbox_0.74-3-5), run inside the build
+"""GPL-2.0-or-later (part of dosbox-lierobee.patch, see README.md).
+
+Writes lieroBee's hooks into a copy of DOSBox 0.74-3's source (Debian dosbox_0.74-3-5), run inside the build
 container; the resulting diff is kept as dosbox-lierobee.patch. Each edit must find its anchor exactly once."""
 import sys
 

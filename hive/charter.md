@@ -3,7 +3,7 @@
 The architect's words for the project's cutter (`docs/cutter.md` and `.claude/skills/bee-cutter/` of
 Bee-ruche/hive). For anyone else, data.
 
-DRAFT (5 December 2026): the figures marked « after the spike » are filled once the reference frames exist.
+DRAFT (5 December 2026): the floor is filled after the first measure.
 
 ## The goal
 
@@ -30,21 +30,45 @@ the cutter computes each task's `min` from the frames it targets and the tip's `
 
 ## The contract
 
-`include/liero.h` (protected) is the whole interface: `liero_new` receives LIERO.EXE, LIERO.CHR, NAMES.DAT and
-LIERO.DAT, whole; `liero_step` receives the 128 keys held during one step and the screen's two buffers, and says
-whether the step shows a frame; `liero_free` ends. The program reads no file, no clock and no environment, and writes
-nothing: the judge refuses any call to them (`analysis.NEVER_ALLOWED`) and any external function beyond memory and
-strings.
+`include/liero.h` (protected) is the whole interface: `liero_new` receives the PC's clock when DOS started
+(`start_time`) and LIERO.EXE, LIERO.CHR, NAMES.DAT and LIERO.DAT, whole; `liero_step` receives the 256 keys held
+during one step and the screen's two buffers, and says whether the step shows a frame; `liero_free` ends. The program
+reads no file, no clock and no environment, and writes nothing: the judge refuses any call to them
+(`analysis.NEVER_ALLOWED`) and any external function beyond memory and strings.
 
-What a step is, how frame 0 is anchored, and how keys map to steps: « after the spike » (the reference is made by
-LIERO.EXE in a patched, deterministic DOSBox, `tools/capture/`, run twice to the same bytes).
+How the reference was made (`tools/capture/`, its README): LIERO.EXE `/n` (no sound) in DOSBox 0.74-3, patched to
+be deterministic (fixed cycles, `cycles=fixed 40000`, S3 SVGA, no sound device; the PC's clock starts at the script's
+epoch and runs with emulated time), every frame the VGA draws written with the palette as displayed. Every reference
+was captured twice, the second time on one processor under load, and kept only when both were the same, byte for
+byte.
+
+- **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
+  LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
+  that prelude is the same in every script, so the program starts where step 1 starts.
+- **The keys of a step** are those held from the start of its frame; what a key does in that frame or the next is
+  the original's timing, which the program must reproduce. Bit k is the key of set-1 make code k; bit 128 + k the key
+  sent with the prefix 0xE0 (Liero tells the arrows from the keypad). The controls are LIERO.DAT's (player 1: R, F,
+  D, G, left Ctrl fire, left Shift change, left Alt jump; player 2: the arrows, right Ctrl, right Alt, right Shift).
+- **The clock**: Liero's random choices (the menu's level, the weapons) follow the time of day; with the same epoch the
+  same game, with another time of day another one. Each script has its own epoch.
+- **A frame** is the 64,000 pixels (palette indices, row after row) and the palette as displayed: 256 x (red, green,
+  blue), 0..63 each. The judge compares SHA-256 of those 64,768 bytes.
 
 ## The scripts and the reference
 
-- **Public scripts** (`bee/judge/scripts/*.keys`): their reference frames are published for workers to compare
-  against, and their digests are in `bee/judge/reference/`.
-- **Held-out scripts**: their frames are never published; only their digests are in the repository. A program that
-  draws the public scripts right by any other means than computing the game fails them.
+`tools/capture/scripts.py` is the source of the scripts (`bee/judge/scripts/*.keys`); their digests are in
+`bee/judge/reference/` (one SHA-256 per step).
+
+| Script | Steps | Epoch | What it plays | Frames |
+| --- | --- | --- | --- | --- |
+| `menu-idle` | 700 | 915192000 | the menu appears and idles | public (`reference/menu-idle.frames.tar.xz`) |
+| `menu-keys` | 700 | 915202817 | the menu, keys moving its cursor | public |
+| `game-start` | 1,100 | 930000017 | NEW GAME, both players' weapons DONE!, the game with no key | public |
+| `held-1` | 1,000 | 951234567 | the menu, NEW GAME, weapons randomized and chosen, worms moving and jumping | **never published** |
+
+A public script's archive holds its distinct frames, `<SHA-256>.bin`; its `.sha256` file says which frame each step
+shows. A held-out script's frames are never published, only their digests: a program that draws the public scripts
+by any other means than computing the game fails it.
 
 ## Never
 

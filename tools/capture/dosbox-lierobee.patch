@@ -1,3 +1,14 @@
+lieroBee's patch to DOSBox 0.74-3 (Debian's source package dosbox_0.74-3-5): a deterministic capture of LIERO.EXE's
+frames. Copyright (C) 2026 the lieroBee project's contributors. DOSBox is Copyright (C) 2002-2019 The DOSBox Team.
+
+This patch is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details:
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Apply with: cd dosbox-0.74-3 && patch -p1 < dosbox-lierobee.patch (text before the first « diff » line is ignored).
+
 diff -ruN orig/src/dos/dos.cpp new/src/dos/dos.cpp
 --- orig/src/dos/dos.cpp	2026-12-05 00:13:41.000000000 +0000
 +++ new/src/dos/dos.cpp	2026-12-05 00:19:09.090111876 +0000

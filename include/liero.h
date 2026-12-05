@@ -17,18 +17,22 @@
 #define LIERO_HEIGHT 200
 #define LIERO_PIXELS (LIERO_WIDTH * LIERO_HEIGHT) /* one byte per pixel, a palette index, row after row */
 #define LIERO_PALETTE 768                         /* 256 colours x (red, green, blue), each 0..63 (VGA DAC) */
-#define LIERO_KEYS 16                             /* 128 bits, one per PC keyboard scancode (set 1, make code) */
+#define LIERO_KEYS 32                             /* 256 bits: the keys held, by PC keyboard scancode (below) */
 
-/* A key is held during a step when bit (k & 7) of keys[k >> 3] is 1, k being its scancode (1 = Escape, 28 = Enter,
-   72 = up arrow...; extended keys as the charter says). */
+/* A key is held during a step when bit (k & 7) of keys[k >> 3] is 1. For k below 128, k is the key's set-1 make
+   code (1 = Escape, 28 = Enter, 19 = R, 29 = left Ctrl...); for k from 128, the key sends the prefix 0xE0 then the
+   make code k - 128 (128 + 72 = the up arrow, 128 + 29 = right Ctrl...). Liero tells the two apart: the arrows and
+   the keypad's 8, 4, 6, 2 are different keys to it. */
 
 struct liero_file {
     const unsigned char *data; /* valid until liero_free */
     size_t size;
 };
 
-/* Liero's own files, given whole, as the original reads them from its folder. */
+/* Liero's own files, given whole, as the original reads them from its folder, and the PC's clock. */
 struct liero_data {
+    long long start_time;       /* the clock when DOS started: seconds since 1 January 1970, 00:00 UTC; the PC's
+                                   clock then runs with the emulated time (the charter, "The contract") */
     struct liero_file exe;      /* LIERO.EXE (its tables: weapons, sounds' names, texts...) */
     struct liero_file chr;      /* LIERO.CHR (graphics, fonts, palette) */
     struct liero_file names;    /* NAMES.DAT */

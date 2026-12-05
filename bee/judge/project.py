@@ -23,32 +23,43 @@ from reading import JudgeError, Refusal
 DIGEST = 32
 NO_FRAME = bytes(DIGEST)
 MAX_STEPS = 200000
+KEYS = 32  # LIERO_KEYS: 256 bits a step
 MAX_FILE = 16 << 20
 DATA = ("LIERO.EXE", "LIERO.CHR", "NAMES.DAT", "LIERO.DAT")  # the order of the bundle and of struct liero_data
 DATA_FOLDER = "bee/data"
 SCRIPTS = "bee/judge/scripts"
 REFERENCE = "bee/judge/reference"
 SCRIPT_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
-KEY_LINE = re.compile(r"([1-9][0-9]{0,5}) ([0-9a-f]{32})")
+EPOCH_LINE = re.compile(r"epoch (0|[1-9][0-9]{0,11})")
+KEY_LINE = re.compile(r"([1-9][0-9]{0,5}) ([0-9a-f]{64})")
 DIGEST_LINE = re.compile(r"[0-9a-f]{64}")
 
 
 def read_script(text, name):
-    """A key script: lines « COUNT KEYS » (KEYS: 128 bits in 32 hexadecimal digits, byte 0 first), each holding those
-    keys for COUNT steps; « # » begins a comment. Returns the keys of every step, 16 bytes each, joined."""
-    steps = []
+    """A key script: a first line « epoch SECONDS » (the PC's clock when DOS started, struct liero_data.start_time),
+    then lines « COUNT KEYS » (KEYS: 256 bits in 64 hexadecimal digits, byte 0 first, bit k as include/liero.h says:
+    the key whose set-1 make code is k, or k - 128 after the prefix 0xE0), each holding those keys for COUNT steps;
+    « # » begins a comment. Returns (epoch, the keys of every step, KEYS bytes each, joined).
+    tools/capture/script.py reads the same format."""
+    epoch, steps = None, []
     for number, line in enumerate(text.splitlines(), 1):
         line = line.split("#", 1)[0].strip()
         if not line:
+            continue
+        if epoch is None:
+            m = EPOCH_LINE.fullmatch(line)
+            if not m:
+                raise JudgeError(f"script {name}, line {number}: « epoch SECONDS » expected first")
+            epoch = int(m.group(1))
             continue
         m = KEY_LINE.fullmatch(line)
         if not m:
             raise JudgeError(f"script {name}, line {number}: « COUNT KEYS » expected")
         steps.append(bytes.fromhex(m.group(2)) * int(m.group(1)))
     keys = b"".join(steps)
-    if not 1 <= len(keys) // 16 <= MAX_STEPS:
-        raise JudgeError(f"script {name}: between 1 and {MAX_STEPS} steps")
-    return keys
+    if epoch is None or not 1 <= len(keys) // KEYS <= MAX_STEPS:
+        raise JudgeError(f"script {name}: an epoch, then between 1 and {MAX_STEPS} steps")
+    return epoch, keys
 
 
 def read_reference(text, name):
@@ -102,8 +113,7 @@ class Project:
             with open(path, "rb") as f:
                 return f.read()
 
-        data = b"LIEROBE1" + b"".join(len(d).to_bytes(4, "little") + d
-                                      for d in (read(f"{DATA_FOLDER}/{n}") for n in DATA))
+        files = b"".join(len(d).to_bytes(4, "little") + d for d in (read(f"{DATA_FOLDER}/{n}") for n in DATA))
         names = sorted(n[:-5] for n in os.listdir(os.path.join(tooling, SCRIPTS)) if n.endswith(".keys"))
         if not names:
             raise JudgeError(f"no script in {SCRIPTS}")
@@ -111,12 +121,13 @@ class Project:
         for name in names:
             if not SCRIPT_NAME.fullmatch(name):
                 raise JudgeError(f"script name: {name!r}")
-            keys = read_script(read(f"{SCRIPTS}/{name}.keys").decode("ascii"), name)
+            epoch, keys = read_script(read(f"{SCRIPTS}/{name}.keys").decode("ascii"), name)
             reference = read_reference(read(f"{REFERENCE}/{name}.sha256").decode("ascii"), name)
-            steps = len(keys) // 16
+            steps = len(keys) // KEYS
             if len(reference) != steps * DIGEST:
                 raise JudgeError(f"reference {name}: {len(reference) // DIGEST} digests for {steps} steps")
-            corpus += [(f"s_{name}", data + steps.to_bytes(4, "little") + keys), (f"r_{name}", reference)]
+            bundle = b"LIEROBE1" + epoch.to_bytes(8, "little", signed=True) + files + steps.to_bytes(4, "little") + keys
+            corpus += [(f"s_{name}", bundle), (f"r_{name}", reference)]
         return corpus
 
     def inputs_of(self, corpus):

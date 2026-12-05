@@ -1,5 +1,15 @@
 # The capture: LIERO.EXE's own frames, made once
 
+## Licence of this folder
+
+`dosbox-lierobee.patch` is a patch to DOSBox, which is under the GNU GPL: the patch alone, and the files it
+carries or writes (`lierobee_capture.h`, `lierobee_sha256.c`, `hooks.py`), are under the **GNU General Public
+License, version 2 or (at your option) any later version**, as its header says (`lierobee_sha256.c` is also
+`bee/judge/sha256.c`, under the MIT License there). Everything else in this folder
+(`capture.sh`, `dosbox.conf`, `build-image.sh`, `make-reference.sh`, `script.py`, `scripts.py`, this file) and in the
+rest of the repository is under the MIT License (`LICENSE` at the top). No DOSBox binary is kept in this repository:
+`build-image.sh` builds it from Debian's source package.
+
 DOSBox 0.74-3 (Debian's source package `dosbox_0.74-3-5`), patched by `dosbox-lierobee.patch` (GPL-2.0-or-later,
 like DOSBox; written by `hooks.py`, with `lierobee_capture.h` and `lierobee_sha256.c`), runs LIERO.EXE headless and
 writes every frame it draws. What the patch does is said at the top of `lierobee_capture.h`: fast-forward with fixed
