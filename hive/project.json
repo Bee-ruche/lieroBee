@@ -39,7 +39,7 @@
  "judge": {
   "kind": "common",
   "repetitions": 6,
-  "timeout_seconds": 3600,
+  "timeout_seconds": 900,
   "metrics": [
    "suspects",
    "suspects_incomplete_analysis",
