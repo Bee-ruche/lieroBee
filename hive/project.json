@@ -92,7 +92,27 @@
    "sure_frames_missed_menu_keys_cursor",
    "worse_frames_missed_menu_keys_cursor",
    "value_frames_missed_menu_keys_cursor",
-   "base_frames_missed_menu_keys_cursor"
+   "base_frames_missed_menu_keys_cursor",
+   "gain_frames_missed_clocks_menu",
+   "sure_frames_missed_clocks_menu",
+   "worse_frames_missed_clocks_menu",
+   "value_frames_missed_clocks_menu",
+   "base_frames_missed_clocks_menu",
+   "gain_frames_missed_clocks_cursor",
+   "sure_frames_missed_clocks_cursor",
+   "worse_frames_missed_clocks_cursor",
+   "value_frames_missed_clocks_cursor",
+   "base_frames_missed_clocks_cursor",
+   "gain_frames_missed_clocks_weapons",
+   "sure_frames_missed_clocks_weapons",
+   "worse_frames_missed_clocks_weapons",
+   "value_frames_missed_clocks_weapons",
+   "base_frames_missed_clocks_weapons",
+   "gain_frames_missed_clocks_game",
+   "sure_frames_missed_clocks_game",
+   "worse_frames_missed_clocks_game",
+   "value_frames_missed_clocks_game",
+   "base_frames_missed_clocks_game"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -109,7 +129,11 @@
    "gain_frames_missed_menu_idle": 0.001,
    "gain_frames_missed_menu_keys_idle": 0.001,
    "gain_frames_missed_game_start_weapons": 0.1,
-   "gain_frames_missed_menu_keys_cursor": 0.34
+   "gain_frames_missed_menu_keys_cursor": 0.34,
+   "gain_frames_missed_clocks_menu": 0.001,
+   "gain_frames_missed_clocks_cursor": 0.34,
+   "gain_frames_missed_clocks_weapons": 0.1,
+   "gain_frames_missed_clocks_game": 0.001
   }
  }
 }
