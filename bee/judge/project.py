@@ -49,8 +49,26 @@ SCENES = {
     "held-1": ((1, "held_1"),),
     "menu-idle": ((1, "menu_idle"),),
     "menu-keys": ((1, "menu_keys_idle"), (100, "menu_keys_cursor")),
+    # The clocks (6 December 2026): sixteen more times of day, each kind with the key plan of its script above. Their
+    # scenes share four names, each figure summed over its scripts: a task about « any clock » is judged on all of them.
+    "clock-idle-1": ((1, "clocks_menu"),),
+    "clock-idle-2": ((1, "clocks_menu"),),
+    "clock-idle-3": ((1, "clocks_menu"),),
+    "clock-idle-4": ((1, "clocks_menu"),),
+    "clock-idle-5": ((1, "clocks_menu"),),
+    "clock-idle-6": ((1, "clocks_menu"),),
+    "clock-idle-7": ((1, "clocks_menu"),),
+    "clock-idle-8": ((1, "clocks_menu"),),
+    "clock-keys-1": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-2": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-3": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-4": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-game-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
 }
-SCENE_NAMES = tuple(scene for scenes in SCENES.values() for _, scene in scenes)
+SCENE_NAMES = tuple(dict.fromkeys(scene for scenes in SCENES.values() for _, scene in scenes))  # each once
 FIGURES = ("frames_missed",) + tuple(f"frames_missed_{scene}" for scene in SCENE_NAMES)
 
 

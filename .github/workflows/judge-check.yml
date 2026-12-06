@@ -188,7 +188,7 @@ jobs:
               steps = len(open(f"tip/bee/judge/reference/{name}.sha256").read().split())
               starts = [s for s, _ in parts] + [steps + 1]
               for (start, scene), end in zip(parts, starts[1:]):
-                  lengths[scene] = end - start
+                  lengths[scene] = lengths.get(scene, 0) + end - start  # a scene may span several scripts
           for report in ("tip-itself.json", "first.json"):
               m = json.load(open(report))["metrics"]
               for side in ("A", "B"):

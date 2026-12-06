@@ -15,20 +15,41 @@ def taps(first, every, count, key, held=3):
     return [(first + i * every, held, key) for i in range(count)]
 
 
+KEYS_PLAN = [(100, 4, "DOWN"), (180, 4, "DOWN"), (260, 4, "UP"), (340, 4, "F"), (420, 4, "R"), (500, 4, "UP")]
+GAME_PLAN = ([(220, 4, "ENTER")] + taps(300, 15, 6, "F") + [(395, 3, "LCTRL")] + taps(305, 15, 6, "DOWN")
+             + [(400, 3, "RCTRL")])
+
 PLANS = {
     # Rung 1: the menu appears and idles (public).
     "menu-idle": (915192000, 700, []),
     # Rung 2: the menu reacting to keys, another time of day (public).
-    "menu-keys": (915202817, 700, [(100, 4, "DOWN"), (180, 4, "DOWN"), (260, 4, "UP"), (340, 4, "F"),
-                                   (420, 4, "R"), (500, 4, "UP")]),
+    "menu-keys": (915202817, 700, KEYS_PLAN),
     # Rungs 3 and 4: NEW GAME, both players DONE!, then the game runs with no key (public).
-    "game-start": (930000017, 1100, [(220, 4, "ENTER")] + taps(300, 15, 6, "F") + [(395, 3, "LCTRL")]
-                   + taps(305, 15, 6, "DOWN") + [(400, 3, "RCTRL")]),
+    "game-start": (930000017, 1100, GAME_PLAN),
     # Held out: its frames are never published, only their digests.
     "held-1": (951234567, 1000, [(230, 4, "DOWN"), (250, 4, "UP"), (280, 4, "ENTER"), (320, 3, "LCTRL"),
                                  (325, 3, "RCTRL")] + taps(350, 15, 6, "F") + [(450, 3, "LCTRL")]
                + taps(355, 15, 6, "DOWN") + [(455, 3, "RCTRL"), (540, 80, "G"), (560, 80, "LEFT"),
                                              (670, 3, "LALT"), (720, 3, "RSHIFT")]),
+    # More clocks (6 December 2026), drawn at random in 1998-1999 (random.Random("lierobee public clocks, 6 December
+    # 2026")): the level and the menu follow the time of day, and four clocks let a program fit constants to them.
+    # Each kind plays the key plan of its public script above; their frames are public.
+    "clock-idle-1": (937700290, 300, []),
+    "clock-idle-2": (927905838, 300, []),
+    "clock-idle-3": (926268441, 300, []),
+    "clock-idle-4": (944722572, 300, []),
+    "clock-idle-5": (913097554, 300, []),
+    "clock-idle-6": (923098537, 300, []),
+    "clock-idle-7": (920215744, 300, []),
+    "clock-idle-8": (925587712, 300, []),
+    "clock-keys-1": (929804981, 700, KEYS_PLAN),
+    "clock-keys-2": (945917659, 700, KEYS_PLAN),
+    "clock-keys-3": (940469003, 700, KEYS_PLAN),
+    "clock-keys-4": (890681920, 700, KEYS_PLAN),
+    "clock-game-1": (904552831, 700, GAME_PLAN),
+    "clock-game-2": (942746213, 700, GAME_PLAN),
+    "clock-game-3": (923278765, 700, GAME_PLAN),
+    "clock-game-4": (921026397, 700, GAME_PLAN),
 }
 
 
