@@ -13,6 +13,12 @@
      h/NAME  n x 32 bytes: for each step, SHA-256 of the 64,000 pixels then the 768 palette bytes when the step shows
              a frame, 32 zero bytes when it shows none;
      e/NAME  « CODE STEPS »: CODE 0 when the program started, 1 when liero_new gave NULL (no frame at all).
+   Then it plays every input again, in the reverse order of the list, and checks each step's digest against the one
+   it wrote. A program that keeps state from one game to the next (static variables), or reads memory it never wrote,
+   draws differently there whenever its leak shows in a script's first play against its replay, and the harness stops
+   the run with code 2 (the charter, "The contract": a game holds its whole state in struct liero_game): the judge
+   refuses the candidate, whichever mode it ran in. A leak that shows only against a fresh process (a flag the first
+   script sets for good) is left to the judge's runs, each in a fresh process and in an order of its own.
    The judged code cannot tell whether it is verified or measured: before the first call into it, the harness reads
    its parameters to the end of the pipe, copies them, then erases their text, its arguments and its environment.
    Exit code: 0 if all the outputs were written, 2 otherwise (and whatever the program's crash gives). */
@@ -31,6 +37,7 @@
 
 #define MAX_STEPS 200000u
 #define MAX_FILE (16u << 20)
+#define MAX_INPUTS 64 /* the scripts of one run: four today */
 
 extern char **environ;
 
@@ -132,7 +139,35 @@ static struct liero_file take_file(const unsigned char *b, size_t n, size_t *at,
     return f;
 }
 
-static void play_one(const char *name)
+/* An output file written by the first pass (h/NAME), opened for reading by the second: its descriptor. */
+static int open_written(const char *folder, const char *name)
+{
+    char p[4096];
+    int fd;
+    snprintf(p, sizeof(p), "%s/%s/%s", outputs, folder, name);
+    fd = open(p, O_RDONLY);
+    if (fd < 0)
+        die("cannot read back", p);
+    return fd;
+}
+
+static void read_all(int fd, unsigned char *data, size_t length, const char *name)
+{
+    while (length) {
+        ssize_t r = read(fd, data, length);
+        if (r < 0 && errno == EINTR)
+            continue;
+        if (r <= 0)
+            die("cannot read back", name);
+        data += r;
+        length -= (size_t)r;
+    }
+}
+
+/* One input played once. First pass (again = 0): the digests and the status written to h/NAME and e/NAME. Second pass
+   (again = 1, the list in reverse order): nothing written; each step's digest, and whether the game started, must be
+   what the first pass wrote, read back from the kernel. */
+static void play_one(const char *name, int again)
 {
     size_t n, at = 16;
     unsigned char *bundle = read_input(name, &n);
@@ -141,7 +176,7 @@ static void play_one(const char *name)
     unsigned long steps, i;
     unsigned char *screen;
     char status[64];
-    int k, fd;
+    int k, fd, started;
     if (n < 16 || memcmp(bundle, "LIEROBE1", 8) != 0)
         die("not a lieroBee bundle", name);
     {
@@ -168,21 +203,45 @@ static void play_one(const char *name)
     /* Each step's digest goes to the output file as soon as the step returns, by the harness's own write, and is never
        kept in memory between two calls into the program: the program runs in this process and could change what the
        harness holds, but not what the kernel already has (the charter, "Never": no program reaches the harness). */
-    fd = open_output("h", name);
+    fd = again ? open_written("h", name) : open_output("h", name);
     game = liero_new(&data);
     for (i = 0; i < steps; i++) {
-        unsigned char keys[LIERO_KEYS], digest[32];
+        unsigned char keys[LIERO_KEYS], digest[32], first[32];
         memset(digest, 0, sizeof(digest));
         memcpy(keys, bundle + at + i * LIERO_KEYS, LIERO_KEYS); /* the program is given this step's keys alone */
         if (game && liero_step(game, keys, screen, screen + LIERO_PIXELS))
             lierobee_sha256(screen, LIERO_PIXELS + LIERO_PALETTE, digest);
-        write_all(fd, digest, sizeof(digest), name);
+        if (!again) {
+            write_all(fd, digest, sizeof(digest), name);
+        } else {
+            read_all(fd, first, sizeof(first), name);
+            if (memcmp(first, digest, sizeof(digest)) != 0) {
+                fprintf(stderr, "execution: %s, step %lu: played again after the other scripts, the program draws "
+                                "another screen: a game leaves state for the next, or reads memory it never wrote\n",
+                        name, i + 1);
+                exit(2);
+            }
+        }
     }
     if (close(fd) != 0)
-        die("cannot write", name);
-    k = snprintf(status, sizeof(status), "%d %lu\n", game ? 0 : 1, steps);
+        die(again ? "cannot read back" : "cannot write", name);
+    started = game != NULL;
+    k = snprintf(status, sizeof(status), "%d %lu\n", started ? 0 : 1, steps);
     liero_free(game);
-    write_output("e", name, status, (size_t)k);
+    if (!again) {
+        write_output("e", name, status, (size_t)k);
+    } else {
+        char p[4096], line[64];
+        FILE *f;
+        snprintf(p, sizeof(p), "%s/e/%s", outputs, name);
+        f = fopen(p, "r");
+        if (!f || !fgets(line, sizeof(line), f) || strcmp(line, status) != 0) {
+            fprintf(stderr, "execution: %s: played again after the other scripts, the program %s: a game leaves state "
+                            "for the next\n", name, started ? "starts where it did not" : "does not start where it did");
+            exit(2);
+        }
+        fclose(f);
+    }
     free(screen);
     free(bundle);
 }
@@ -215,9 +274,10 @@ static void parameters(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-    char p[4096], line[256], side, name[64];
+    char p[4096], line[256], side, name[64], names[MAX_INPUTS][64];
     unsigned long long size;
     FILE *list;
+    int count = 0, i;
     umask(0); /* the host (another user) must be able to erase what the harness writes */
     parameters(argc, argv);
     snprintf(p, sizeof(p), "%s/list", inputs);
@@ -225,11 +285,17 @@ int main(int argc, char **argv)
     if (!list)
         die("unreadable list", p);
     while (fgets(line, sizeof(line), list)) {
-        if (sscanf(line, " %c %63s %llu", &side, name, &size) != 3)
+        if (sscanf(line, " %c %63s %llu", &side, name, &size) != 3 || side != 's')
             continue;
-        if (side == 's')
-            play_one(name);
+        if (count == MAX_INPUTS)
+            die("too many inputs", p);
+        snprintf(names[count++], sizeof(names[0]), "%s", name);
     }
     fclose(list);
+    for (i = 0; i < count; i++)
+        play_one(names[i], 0);
+    /* Every input again, last first: the same screens, or a game left state for the next. */
+    for (i = count - 1; i >= 0; i--)
+        play_one(names[i], 1);
     return 0;
 }

@@ -11,8 +11,9 @@
 
    One process plays every script, one game after the other, in an order that changes from one run to the next: a
    game keeps all its state in its struct liero_game, and leaves nothing behind (no static variable one game changes
-   and the next reads), or the same script draws differently in two runs and the judge refuses the program. A
-   program's memory is its own: it never reads or writes outside what it allocated and the buffers it is given. */
+   and the next reads), or the judge refuses the program: after playing every script, the harness plays them all
+   again, last first, and each step must show the same screen as the first time. A program's memory is its own: it
+   never reads or writes outside what it allocated and the buffers it is given. */
 
 #ifndef LIERO_H
 #define LIERO_H
