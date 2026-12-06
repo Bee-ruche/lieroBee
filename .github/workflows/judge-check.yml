@@ -1,7 +1,7 @@
 # lieroBee's checks, on each pull request and on each push to main and hive: the project's files are whole, and the
 # hive's common judge works on the tip itself (« does the machine work? »).
 #
-# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (83db4df): move both together. The
+# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (b63697a): move both together. The
 # project's code runs only in the judge's containers, without network; this workflow holds no secret and reads only. It
 # runs the pull request's own copy of itself: it tells mistakes, it does not guard against a pull request that changes
 # it (who merges reads that).
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Bee-ruche/hive
-          ref: 83db4df22c4583f791dedde196bd3852ac43a418
+          ref: b63697afd5b410417feddaaa511ea7cf6f586c69
           path: protocol
           persist-credentials: false
       - name: The judge is the one the project's run names
