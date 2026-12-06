@@ -3,7 +3,8 @@
 # harness (bee/judge/execution.c, as bee/judge/build.sh does), plays every script, then all of them again last first
 # (the harness checks that each step shows the same screen), and compares each step's screen with the reference digests
 # (bee/judge/reference/). It prints, per script, the steps drawn right, the first step missed, and frames_missed, the
-# judge's figure (held-out scripts included: their seals are public, their frames are not). It also says what the judge
+# judge's figure (held-out scripts included: their seals are public, their frames are not), then frames_missed_<scene> for
+# each scene, the figures a task's goal names (hive/charter.md, "What counts as progress"). It also says what the judge
 # would refuse before it measures anything: an external name without the prefix liero_, a call outside memory and
 # strings, and a game that leaves state for the next (the harness stops: played again, a script draws differently).
 # Writes in $TMPDIR (or /tmp) alone. Exit 0 when all is well, 1 otherwise.

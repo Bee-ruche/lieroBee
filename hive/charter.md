@@ -29,6 +29,32 @@ besides the gain: `value_frames_missed`, the candidate's, and `base_frames_misse
 always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
 steps, about four screens at the start, one screen once fewer than a thousand are missed.
 
+**A goal measures its task's subject.** The total counts frames won anywhere: liero-0003, asked to draw the menu's
+cursor, was accepted on 208 frames of the level's timing elsewhere while its cursor stayed undrawn (6 December 2026).
+So the judge also counts the missed steps of each **scene**, a part of one script (`SCENES` in `bee/judge/project.py`,
+the same in `bee/check/compare.py`), as `frames_missed_<scene>`, exact as the total, and the scenes sum to it. A task's
+goal names its subject's scene: `gain_frames_missed_<scene>` at least its floor, with `sure_frames_missed_<scene>` at
+least 1, and `sure_frames_missed` at least 1 beside them, the proof the project takes. Each goal is set above what the
+scene gives without its subject:
+
+| Scene | Script, steps | What it shows | Without its subject |
+| --- | --- | --- | --- |
+| `menu_idle` | menu-idle, 1-700 | the first screen, the level made, the menu idling | |
+| `menu_keys_idle` | menu-keys, 1-99 | the same, before any key | |
+| `menu_keys_cursor` | menu-keys, 100-700 | the cursor moved by six presses | 201 steps show a screen of steps 55-99 (the cursor back where it starts): a goal on it asks more than 0.34 (`cutter.floors`) |
+| `game_start_menu` | game-start, 1-253 | the menu; Enter at step 220 shows nothing before 254 | |
+| `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
+| `game_start_game` | game-start, 403-1100 | the game, no key | |
+| `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
+
+Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
+missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
+being the cursor's. In `game_start_weapons`, the black steps give 10 of 149 at most. A scene the tip already draws whole has
+no gain left to ask (the hive gives no `gain_` when the tip's count is 0).
+
+No regression needs nothing more: the rule below makes a candidate's missed steps a subset of the tip's, in every
+scene, and the project requires `worse_frames_missed` at most 0 of every contribution.
+
 The rule of correctness is **no regression**: every step the tip draws exactly as the reference does, the candidate
 draws too. A candidate that draws one new frame right and loses one the tip had is refused.
 
@@ -129,8 +155,20 @@ it targets, of what the tip misses at the cut. Measured on the references, 5 Dec
 6. **Moving, jumping, then one weapon at a time**: held-1's worms move and jump; weapons need scripts of their own,
    written by the architect (`tools/capture/scripts.py`, captured twice) when the rungs before them are done.
 
-Rungs 2 to 5 wait in `hive/backlog.jsonl`, each after the one before. The first rung is a bee's task, not the
-architect's: the tip holds only the judge's floor (`src/liero.c`, a program that draws nothing).
+Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
+architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
+
+Where the staircase stands, 6 December 2026, after rung 3 was accepted for other frames (the tip misses 2,464): rungs 1
+and 2 are done; rung 3's cursor is untouched, and menu-keys' own level is still wrong (from step 50, before any key,
+its dirt differs from the reference's in 28,250 pixels), which the cursor needs before any of its frames can be right.
+Rung 4 was closed before any bee was dealt it and cut again on its scene; the rest follow it one at a time, each
+needing the one before, so that no two open tasks change `src/` together:
+
+- **NEW GAME and the weapons** (`liero-0006`, the re-cut of `liero-0004`): `game_start_weapons`, of which the tip draws
+  none of 149 steps;
+- **menu-keys' level** (`liero-0007`): `menu_keys_idle`, 50 of 99 steps missed;
+- **the menu's cursor** (`liero-0008`): `menu_keys_cursor`, 601 of 601 steps missed;
+- **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698 steps missed.
 
 ## Exploration
 
