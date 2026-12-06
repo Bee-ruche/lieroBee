@@ -46,6 +46,10 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
+| `clocks_menu` | the sixteen clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
+| `clocks_weapons` | clock-game-1 to 4, 254-402 | « Select your weapons » at four clocks | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 4, 403-700 | the game's first 298 steps at four clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -70,8 +74,8 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 
 **Time.** The judge runs the harness six times for each side (verification, a warm-up, three repetitions, and once
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
-(`judge.timeout_seconds`); one of the tip took 20 seconds (measured 6 December). A program that plays the 3,500
-steps of all the scripts in more than about 20 seconds risks being refused as too slow: every task's worker keeps its
+(`judge.timeout_seconds`); one of the tip took 52 seconds with the sixteen clocks (measured 6 December). A program that plays the
+11,500 steps of all the scripts in more than about 60 seconds risks being refused as too slow: every task's worker keeps its
 program well under that (`sh bee/check.sh` shows the time it takes).
 
 ## The contract
@@ -112,6 +116,13 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `menu-keys` | 700 | 915202817 | the menu, keys moving its cursor | public |
 | `game-start` | 1,100 | 930000017 | NEW GAME, both players' weapons DONE!, the game with no key | public |
 | `held-1` | 1,000 | 951234567 | the menu, NEW GAME, weapons randomized and chosen, worms moving and jumping | **never published** |
+| `clock-idle-1` to `8` | 300 each | drawn at random in 1998-1999 | menu-idle's (no key) | public |
+| `clock-keys-1` to `4` | 700 each | the same | menu-keys' keys | public |
+| `clock-game-1` to `4` | 700 each | the same | game-start's keys, to step 700 | public |
+
+The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
+those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
+added so that tuning constants to the public clocks costs more than making the level as the original does.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
