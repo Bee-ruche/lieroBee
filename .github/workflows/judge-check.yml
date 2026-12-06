@@ -1,11 +1,10 @@
 # lieroBee's checks, on each pull request and on each push to main and hive: the project's files are whole, and the
 # hive's common judge works on the tip itself (« does the machine work? »).
 #
-# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (while hive.yml still names forty
-# zeros, at 316b1f6, the commit this project was set up with): move both together. The project's code runs only in
-# the judge's containers, without network; this workflow holds no secret and reads only. It runs the pull request's
-# own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads
-# that).
+# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (83db4df): move both together. The
+# project's code runs only in the judge's containers, without network; this workflow holds no secret and reads only. It
+# runs the pull request's own copy of itself: it tells mistakes, it does not guard against a pull request that changes
+# it (who merges reads that).
 name: Judge check
 on:
   pull_request:
@@ -84,7 +83,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Bee-ruche/hive
-          ref: 316b1f62371b00584c3206d194c6f71c5aba3198
+          ref: 83db4df22c4583f791dedde196bd3852ac43a418
           path: protocol
           persist-credentials: false
       - name: The judge is the one the project's run names
@@ -109,17 +108,19 @@ jobs:
       - name: The tip judged against itself, then a known failure (a program that crashes must be refused)
         run: |
           set +e
-          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions 6 \
+          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
+          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions "$reps" \
             --json tip-itself.json
           code=$?
           [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
-          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"]'
+          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True'
           cp -r tip broken
           printf '%s\n' '#include "liero.h"' \
             'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
             'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
             'void liero_free(struct liero_game *g) { (void)g; }' > broken/src/liero.c
-          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b broken --repetitions 6 \
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b broken --repetitions "$reps" \
             --json broken.json
           code=$?
           [ "$code" = 1 ] || { echo "::error::a program that crashes was not refused (code $code)"; exit 1; }
@@ -127,6 +128,8 @@ jobs:
       - name: A known success, against the judge's floor (a program that draws the first screen must gain, with its proof)
         run: |
           set +e
+          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
+          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
           # The floor: the tip with src/ replaced by a program that draws nothing. The fixture: one that draws, at every
           # step, the screen every script opens with (pixels 0 and the palette of menu-idle's step 1, read here from
           # the public frames): made in this job, never kept in the repository.
@@ -155,7 +158,7 @@ jobs:
           void liero_free(struct liero_game *g) {{ free(g); }}
           """)
           EOF
-          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b first --repetitions 6 \
+          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b first --repetitions "$reps" \
             --json first.json
           code=$?
           [ "$code" = 0 ] || { echo "::error::the known success was not judged correct (code $code)"; exit 1; }
@@ -165,6 +168,6 @@ jobs:
           m = r["metrics"]["frames_missed"]
           print("frames_missed", m["A"]["median"], "->", m["B"]["median"], "gain", m["gain"], "beyond the noise", m["beyond_noise"],
                 "suspects", r["judge"]["suspicious_constructs_by_type"])
-          assert r["judge"]["outcome"] == "correct" and m["B"]["median"] < m["A"]["median"] and m["gain"] > 0
+          assert r["judge"]["outcome"] == "correct" and m["B"]["median"] < m["A"]["median"] and m["gain"] > 0 and m["exact"] is True
           assert m["beyond_noise"] is True and not m["degradation_beyond_noise"] and not r["judge"]["suspicious_constructs_by_type"]
           EOF

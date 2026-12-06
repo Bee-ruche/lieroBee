@@ -94,11 +94,15 @@ class Project:
     PREFIXES = ("liero_",)
     ALLOWED = ()
     SIDES = ("s",)
-    # One scenario: the scripts played again, so that frames_missed is read on timed outputs and carries its proof
-    # (a fixed metric no scenario returns is verification_only, never beyond the noise: judge.py, ruche-0117).
+    # One scenario: the scripts played again at every repetition, so that frames_missed is read on each run of its own
+    # and the judge checks it is the same number at every measured repetition (docs/common-judge.md, "Exact
+    # figures": a figure no scenario returns would be read on verification alone, its agreement never checked).
     SCENARIOS = {"play": "s"}
     INSTRUCTIONS = ()
     METRICS = [("frames_missed", "lower", "frames")]
+    # Counted, not measured: no sign test; B beyond doubt when it misses fewer frames than A, and a count that differs
+    # from one repetition to the next stops the judge (an error, never an acceptance).
+    EXACT = ("frames_missed",)
     METHOD = {
         "frames_missed": "steps whose screen (64,000 pixels and 768 palette bytes) differs from the reference's, "
                          "summed over the scripts; SHA-256 by the tip's harness, sealed (SHA-256 again) and compared "
