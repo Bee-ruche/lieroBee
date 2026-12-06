@@ -35,6 +35,24 @@ EPOCH_LINE = re.compile(r"epoch (0|[1-9][0-9]{0,11})")
 KEY_LINE = re.compile(r"([1-9][0-9]{0,5}) ([0-9a-f]{64})")
 DIGEST_LINE = re.compile(r"[0-9a-f]{64}")
 
+# The scenes: each script cut into the parts a task can be about, each with an exact figure of its own,
+# frames_missed_<scene> (the steps of the scene whose screen differs from the reference's), besides frames_missed, the
+# sum over every scene. A task's goal names its subject's scene, so that frames won elsewhere do not meet it (the
+# charter, "What counts as progress"). For each script, the step each of its scenes starts at, the first at step 1; a
+# scene ends where the next starts, the last at the script's end. Every script of the tip has its entry here, and every
+# step of a script is in exactly one scene: corpus() refuses anything else. The bounds were read on the public frames
+# (6 December 2026): menu-keys' first key is at step 100; game-start's Enter at step 220 shows nothing until step 254,
+# where the screen goes black before « Select your weapons »; its game is on screen from step 403.
+# bee/check/compare.py holds the same table (the judge check holds them equal).
+SCENES = {
+    "game-start": ((1, "game_start_menu"), (254, "game_start_weapons"), (403, "game_start_game")),
+    "held-1": ((1, "held_1"),),
+    "menu-idle": ((1, "menu_idle"),),
+    "menu-keys": ((1, "menu_keys_idle"), (100, "menu_keys_cursor")),
+}
+SCENE_NAMES = tuple(scene for scenes in SCENES.values() for _, scene in scenes)
+FIGURES = ("frames_missed",) + tuple(f"frames_missed_{scene}" for scene in SCENE_NAMES)
+
 
 def read_script(text, name):
     """A key script: a first line « epoch SECONDS » (the PC's clock when DOS started, struct liero_data.start_time),
@@ -94,19 +112,21 @@ class Project:
     PREFIXES = ("liero_",)
     ALLOWED = ()
     SIDES = ("s",)
-    # One scenario: the scripts played again at every repetition, so that frames_missed is read on each run of its own
+    # One scenario: the scripts played again at every repetition, so that every figure is read on each run of its own
     # and the judge checks it is the same number at every measured repetition (docs/common-judge.md, "Exact
     # figures": a figure no scenario returns would be read on verification alone, its agreement never checked).
     SCENARIOS = {"play": "s"}
     INSTRUCTIONS = ()
-    METRICS = [("frames_missed", "lower", "frames")]
+    METRICS = [(figure, "lower", "frames") for figure in FIGURES]  # the total, then one per scene (SCENES)
     # Counted, not measured: no sign test; B beyond doubt when it misses fewer frames than A, and a count that differs
     # from one repetition to the next stops the judge (an error, never an acceptance).
-    EXACT = ("frames_missed",)
+    EXACT = FIGURES
     METHOD = {
         "frames_missed": "steps whose screen (64,000 pixels and 768 palette bytes) differs from the reference's, "
                          "summed over the scripts; SHA-256 by the tip's harness, sealed (SHA-256 again) and compared "
                          "by the plug-in; exact",
+        "scenes": "frames_missed_<scene>: the same count on the steps of one scene (SCENES: each script's scenes and "
+                  "the step each starts at); the scenes' figures sum to frames_missed; exact",
         "rule": "no regression against the reference: every step the tip draws as the reference does, the candidate "
                 "draws too (replaces « B's outputs are A's »)",
         "inputs": "the key scripts as they are at every repetition: a script cannot be perturbed without new "
@@ -134,6 +154,8 @@ class Project:
         names = sorted(n[:-5] for n in os.listdir(os.path.join(tooling, SCRIPTS)) if n.endswith(".keys"))
         if not names:
             raise JudgeError(f"no script in {SCRIPTS}")
+        if sorted(SCENES) != names:
+            raise JudgeError(f"the plug-in's SCENES name the scripts {sorted(SCENES)}, the tip holds {names}")
         corpus = []
         for name in names:
             if not SCRIPT_NAME.fullmatch(name):
@@ -143,13 +165,18 @@ class Project:
             steps = len(keys) // KEYS
             if len(reference) != steps * DIGEST:
                 raise JudgeError(f"reference {name}: {len(reference) // DIGEST} digests for {steps} steps")
+            starts = [first for first, _ in SCENES[name]]
+            if starts[0] != 1 or any(b <= a for a, b in zip(starts, starts[1:])) or starts[-1] > steps:
+                raise JudgeError(f"SCENES of {name}: the first scene starts at step 1, each next one later, all within "
+                                 f"its {steps} steps")
             bundle = b"LIEROBE1" + epoch.to_bytes(8, "little", signed=True) + files + steps.to_bytes(4, "little") + keys
             corpus += [(f"s_{name}", bundle), (f"r_{name}", reference)]
         return corpus
 
     def inputs_of(self, corpus):
         references = {n[2:]: d for n, d in corpus if n.startswith("r_")}
-        return [Input("s", n[2:], d, len(d), references[n[2:]]) for n, d in corpus if n.startswith("s_")]
+        # expected: the script's name (the judge renames every input, e0000…) and its reference, for the plug-in alone
+        return [Input("s", n[2:], d, len(d), (n[2:], references[n[2:]])) for n, d in corpus if n.startswith("s_")]
 
     def verification(self, rng, corpus):
         return self.inputs_of(corpus)
@@ -165,7 +192,7 @@ class Project:
     def digests(self, outputs, e, root, blame):
         """The harness's digests of one input, checked for shape, then sealed as the reference is (SEAL); `blame` is
         JudgeError for the tip, Refusal for B."""
-        steps = len(e.expected) // DIGEST
+        steps = len(e.expected[1]) // DIGEST
         h = outputs.require("s", f"{root}h/{e.name}")
         code, written = outputs.status("s", f"{root}e/{e.name}")
         if len(h) != steps * DIGEST or written != steps or code not in (0, 1):
@@ -174,12 +201,25 @@ class Project:
         return seal(h)
 
     def missed(self, h, reference):
-        return sum(h[i:i + DIGEST] != reference[i:i + DIGEST] for i in range(0, len(reference), DIGEST))
+        """For each step, whether its screen differs from the reference's."""
+        return [h[i:i + DIGEST] != reference[i:i + DIGEST] for i in range(0, len(reference), DIGEST)]
+
+    def figures(self, missed):
+        """The figures, from each script's missed steps ({script: missed()}): frames_missed, the sum, and
+        frames_missed_<scene> for every scene of SCENES, each the steps missed from where the scene starts to where the
+        next starts (or the script ends). The scenes' figures sum to frames_missed."""
+        values = dict.fromkeys(FIGURES, 0)
+        for name, steps in missed.items():
+            starts = [first for first, _ in SCENES[name]] + [len(steps) + 1]
+            for (first, scene), end in zip(SCENES[name], starts[1:]):
+                values[f"frames_missed_{scene}"] += sum(steps[first - 1:end - 1])
+            values["frames_missed"] += sum(steps)
+        return values
 
     def correct(self, a, b, e, root=""):
-        """The rule, the same in every mode: B draws, exactly as the reference, every step A draws so. Returns the
-        steps B misses."""
-        ha, hb, ref = self.digests(a, e, root, JudgeError), self.digests(b, e, root, Refusal), e.expected
+        """The rule, the same in every mode: B draws, exactly as the reference, every step A draws so. Returns, for
+        each step, whether B misses it."""
+        ha, hb, ref = self.digests(a, e, root, JudgeError), self.digests(b, e, root, Refusal), e.expected[1]
         for i in range(0, len(ref), DIGEST):
             if ha[i:i + DIGEST] == ref[i:i + DIGEST] != hb[i:i + DIGEST]:
                 raise Refusal(f"{e.name}: step {i // DIGEST + 1} is drawn by the tip as the reference draws it, "
@@ -192,14 +232,11 @@ class Project:
         return len(inputs)
 
     def fixed(self, outputs, corpus):
-        missed = 0
-        for e in self.inputs_of(corpus):
-            missed += self.missed(self.digests(outputs, e, "", JudgeError), e.expected)
-        return {"frames_missed": missed}
+        return self.figures({e.expected[0]: self.missed(self.digests(outputs, e, "", JudgeError), e.expected[1])
+                             for e in self.inputs_of(corpus)})
 
     def scenario(self, s, a, b, inputs, measurement):
-        """Each output of the scenario is checked by the rule of correctness; frames_missed is read again on the timed
+        """Each output of the scenario is checked by the rule of correctness; every figure is read again on the timed
         outputs (it replaces fixed()'s, read on verification), so that it carries its proof."""
         mine = [e for e in inputs if e.side == self.SCENARIOS[s]]
-        missed = sum(self.correct(a, b, e, f"{s}/") for e in mine)
-        return {"frames_missed": missed}, len(mine)
+        return self.figures({e.expected[0]: self.correct(a, b, e, f"{s}/") for e in mine}), len(mine)

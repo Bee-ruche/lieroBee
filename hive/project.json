@@ -57,7 +57,42 @@
    "sure_frames_missed",
    "worse_frames_missed",
    "value_frames_missed",
-   "base_frames_missed"
+   "base_frames_missed",
+   "gain_frames_missed_game_start_menu",
+   "sure_frames_missed_game_start_menu",
+   "worse_frames_missed_game_start_menu",
+   "value_frames_missed_game_start_menu",
+   "base_frames_missed_game_start_menu",
+   "gain_frames_missed_game_start_weapons",
+   "sure_frames_missed_game_start_weapons",
+   "worse_frames_missed_game_start_weapons",
+   "value_frames_missed_game_start_weapons",
+   "base_frames_missed_game_start_weapons",
+   "gain_frames_missed_game_start_game",
+   "sure_frames_missed_game_start_game",
+   "worse_frames_missed_game_start_game",
+   "value_frames_missed_game_start_game",
+   "base_frames_missed_game_start_game",
+   "gain_frames_missed_held_1",
+   "sure_frames_missed_held_1",
+   "worse_frames_missed_held_1",
+   "value_frames_missed_held_1",
+   "base_frames_missed_held_1",
+   "gain_frames_missed_menu_idle",
+   "sure_frames_missed_menu_idle",
+   "worse_frames_missed_menu_idle",
+   "value_frames_missed_menu_idle",
+   "base_frames_missed_menu_idle",
+   "gain_frames_missed_menu_keys_idle",
+   "sure_frames_missed_menu_keys_idle",
+   "worse_frames_missed_menu_keys_idle",
+   "value_frames_missed_menu_keys_idle",
+   "base_frames_missed_menu_keys_idle",
+   "gain_frames_missed_menu_keys_cursor",
+   "sure_frames_missed_menu_keys_cursor",
+   "worse_frames_missed_menu_keys_cursor",
+   "value_frames_missed_menu_keys_cursor",
+   "base_frames_missed_menu_keys_cursor"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -68,7 +103,13 @@
  "cutter": {
   "open": 3,
   "floors": {
-   "gain_frames_missed": 0.001
+   "gain_frames_missed": 0.001,
+   "gain_frames_missed_game_start_menu": 0.001,
+   "gain_frames_missed_game_start_game": 0.001,
+   "gain_frames_missed_menu_idle": 0.001,
+   "gain_frames_missed_menu_keys_idle": 0.001,
+   "gain_frames_missed_game_start_weapons": 0.1,
+   "gain_frames_missed_menu_keys_cursor": 0.34
   }
  }
 }

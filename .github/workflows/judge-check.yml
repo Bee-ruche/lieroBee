@@ -172,6 +172,45 @@ jobs:
           assert r["judge"]["outcome"] == "correct" and m["B"]["median"] < m["A"]["median"] and m["gain"] > 0 and m["exact"] is True
           assert m["beyond_noise"] is True and not m["degradation_beyond_noise"] and not r["judge"]["suspicious_constructs_by_type"]
           EOF
+      - name: The scenes (each scene's figure counts its own steps, exactly, and the scenes sum to the total)
+        run: |
+          set +e
+          python3 -B - <<'PY' || { echo "::error::the scenes' figures are not what SCENES says"; exit 1; }
+          import ast, json
+          def table(path):
+              tree = ast.parse(open(path).read())
+              return next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                          and any(getattr(t, "id", None) == "SCENES" for t in n.targets))
+          scenes = table("tip/bee/judge/project.py")
+          assert scenes == table("tip/bee/check/compare.py"), "bee/check/compare.py's SCENES is not the plug-in's"
+          lengths = {}  # each scene's number of steps, from the table and the reference's steps
+          for name, parts in scenes.items():
+              steps = len(open(f"tip/bee/judge/reference/{name}.sha256").read().split())
+              starts = [s for s, _ in parts] + [steps + 1]
+              for (start, scene), end in zip(parts, starts[1:]):
+                  lengths[scene] = end - start
+          for report in ("tip-itself.json", "first.json"):
+              m = json.load(open(report))["metrics"]
+              for side in ("A", "B"):
+                  total = m["frames_missed"][side]["median"]
+                  parts = {s: m[f"frames_missed_{s}"][side]["median"] for s in lengths}
+                  print(report, side, total, parts)
+                  assert sum(parts.values()) == total, f"{report}, {side}: the scenes do not sum to frames_missed"
+              for s in lengths:
+                  f = m[f"frames_missed_{s}"]
+                  assert f["exact"] is True and not f["verification_only"], f"{report}: frames_missed_{s} is not exact and timed"
+          # The floor draws nothing: it misses every step of every scene. The known success draws the screen every
+          # script opens with: it gains in each script's first scene alone, and nowhere else.
+          m = json.load(open("first.json"))["metrics"]
+          firsts = {parts[0][1] for parts in scenes.values()}
+          for s, n in lengths.items():
+              f = m[f"frames_missed_{s}"]
+              assert f["A"]["median"] == n, f"the floor misses {f['A']['median']} steps of {s}, which has {n}"
+              if s in firsts:
+                  assert f["B"]["median"] < n and f["beyond_noise"] is True, f"the known success gains nothing in {s}"
+              else:
+                  assert f["B"]["median"] == n and f["beyond_noise"] is False, f"the known success gains in {s}"
+          PY
       - name: A known failure, against the judge's floor (a program that leaves state for the next game must be refused)
         run: |
           set +e
