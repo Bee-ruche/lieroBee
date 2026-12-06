@@ -47,6 +47,11 @@ scene gives without its subject:
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
 
+Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
+missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
+being the cursor's. In `game_start_weapons`, the black steps give 10 of 149 at most. A scene the tip already draws whole has
+no gain left to ask (the hive gives no `gain_` when the tip's count is 0).
+
 No regression needs nothing more: the rule below makes a candidate's missed steps a subset of the tip's, in every
 scene, and the project requires `worse_frames_missed` at most 0 of every contribution.
 

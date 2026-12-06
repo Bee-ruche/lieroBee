@@ -36,3 +36,5 @@ for name in sorted(n[:-7] for n in os.listdir(reference) if n.endswith(".sha256"
         scenes.append(f"  {name}: in no scene (bee/judge/project.py's SCENES): the judge refuses to run")
 print(f"frames_missed: {total}")
 print("\n".join(scenes))
+names = {n[:-7] for n in os.listdir(reference) if n.endswith(".sha256")}
+sys.exit(0 if names == set(SCENES) else "the scripts and the scenes do not match: the judge refuses to run")
