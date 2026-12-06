@@ -18,13 +18,14 @@ says, frame by frame, whether a finding was right.
 One figure: **`frames_missed`**, the steps whose screen (64,000 pixels and the 768 bytes of the palette) differs from
 the reference's, summed over the judge's key scripts. Exact: the judge counts it, it carries no noise, and the plug-in
 says so (`EXACT`, `docs/common-judge.md` of Bee-ruche/hive, "Exact figures"): no statistical test, the candidate is
-better beyond doubt when it misses fewer frames than the tip; the scripts are played again at each of the judge's two
-repetitions, and a count that differs from one to the other stops the judge with an error, never an acceptance. The
-hive keeps both counts besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's.
-A task asks
-`gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
-always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
-steps, about four screens at the start, one screen once fewer than a thousand are missed.
+better beyond doubt when it misses fewer frames than the tip; the scripts are played again at each of the judge's three
+repetitions, and a count that differs from one to another stops the judge with an error, never an acceptance. Each
+repetition plays the scripts in an order of its own, which also shows a program that keeps state from one game to the
+next (with two repetitions, one such program got through in four trials; with three, none in four). The hive keeps
+both counts besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's. A task
+asks `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its
+floor, always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with
+3,500 steps, about four screens at the start, one screen once fewer than a thousand are missed.
 
 The rule of correctness is **no regression**: every step the tip draws exactly as the reference does, the candidate
 draws too. A candidate that draws one new frame right and loses one the tip had is refused.
@@ -39,9 +40,9 @@ further than planned. A task written at its cut, from the tip's count at that ti
 always with `sure_frames_missed` at least 1 beside it. When the tip misses nothing, there is no gain left to ask: the
 project is done for its scripts, and new scripts (a weapon, a level) are the architect's to capture.
 
-**Time.** The judge plays every script about nine times for each side (verification, a warm-up, six repetitions, and
-once more apart); a judgement has 900 seconds (`judge.timeout_seconds`), and the floor takes 7. A program that plays
-the 3,500 steps of all the scripts in more than about 30 seconds risks being refused as too slow: every task's worker
+**Time.** The judge plays every script six times for each side (verification, a warm-up, three repetitions, and once
+more apart); a judgement has 900 seconds (`judge.timeout_seconds`), and the floor takes FLOORTIME. A program that plays
+the 3,500 steps of all the scripts in more than about 45 seconds risks being refused as too slow: every task's worker
 keeps its program well under that (`sh bee/check.sh` shows the time it takes).
 
 ## The contract

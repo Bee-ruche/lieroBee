@@ -95,8 +95,8 @@ class Project:
     ALLOWED = ()
     SIDES = ("s",)
     # One scenario: the scripts played again at every repetition, so that frames_missed is read on each run of its own
-    # and the judge checks it is the same number every time (docs/common-judge.md, "Exact figures": a figure no
-    # scenario returns would be read on verification alone, its agreement never checked).
+    # and the judge checks it is the same number at every measured repetition (docs/common-judge.md, "Exact
+    # figures": a figure no scenario returns would be read on verification alone, its agreement never checked).
     SCENARIOS = {"play": "s"}
     INSTRUCTIONS = ()
     METRICS = [("frames_missed", "lower", "frames")]

@@ -109,6 +109,7 @@ jobs:
         run: |
           set +e
           reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
+          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
           python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions "$reps" \
             --json tip-itself.json
           code=$?
@@ -128,6 +129,7 @@ jobs:
         run: |
           set +e
           reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
+          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
           # The floor: the tip with src/ replaced by a program that draws nothing. The fixture: one that draws, at every
           # step, the screen every script opens with (pixels 0 and the palette of menu-idle's step 1, read here from
           # the public frames): made in this job, never kept in the repository.

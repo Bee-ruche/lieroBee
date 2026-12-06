@@ -37,7 +37,7 @@
  },
  "judge": {
   "kind": "common",
-  "repetitions": 2,
+  "repetitions": 3,
   "timeout_seconds": 900,
   "metrics": [
    "suspects",
