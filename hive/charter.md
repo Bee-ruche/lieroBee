@@ -26,8 +26,8 @@ first time; a leak that a replay does not show (a flag the first script sets for
 each a fresh process with an order of its own, and to the maintainers' reading. The hive keeps both counts
 besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's. A task asks
 `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
-always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
-steps, about four screens at the start, one screen once fewer than a thousand are missed.
+always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 11,500
+steps, about twelve steps at the start, one screen once fewer than a thousand are missed.
 
 **A goal measures its task's subject.** The total counts frames won anywhere: liero-0003, asked to draw the menu's
 cursor, was accepted on 208 frames of the level's timing elsewhere while its cursor stayed undrawn (6 December 2026).
@@ -48,7 +48,7 @@ scene gives without its subject:
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
 | `clocks_menu` | the sixteen clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 4, 254-402 | « Select your weapons » at four clocks | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_weapons` | clock-game-1 to 4, 254-402 | « Select your weapons » at four clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 4, 403-700 | the game's first 298 steps at four clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
@@ -160,7 +160,8 @@ the publication and becomes a task, never a verdict of its own; a program fitted
 ## The staircase
 
 Each rung a task, or a few tasks on separate files once the skeleton exists; each rung's goal the share of the frames
-it targets, of what the tip misses at the cut. Measured on the references, 5 December 2026 (3,500 steps):
+it targets, of what the tip misses at the cut. Measured on the references, 5 December 2026 (3,500 steps, before the
+sixteen clocks: rungs 1 to 3 were cut on those figures):
 
 1. **The skeleton and the first screen** (`liero-0001`): the program's structure (data files read, game state, step
    loop) and the screen every script opens with: every pixel 0 and Liero's palette, for 48 to 65 steps (the time the

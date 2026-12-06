@@ -31,9 +31,9 @@ PLANS = {
                                  (325, 3, "RCTRL")] + taps(350, 15, 6, "F") + [(450, 3, "LCTRL")]
                + taps(355, 15, 6, "DOWN") + [(455, 3, "RCTRL"), (540, 80, "G"), (560, 80, "LEFT"),
                                              (670, 3, "LALT"), (720, 3, "RSHIFT")]),
-    # More clocks (6 December 2026), drawn at random in 1998-1999 (random.Random("lierobee public clocks, 6 December
-    # 2026")): the level and the menu follow the time of day, and four clocks let a program fit constants to them.
-    # Each kind plays the key plan of its public script above; their frames are public.
+    # More clocks (6 December 2026), drawn at random in 1998-1999: sixteen draws, in this order, of
+    # random.Random("lierobee public clocks, 6 December 2026").randint(883612800, 946684799). The level and the menu
+    # follow the time of day, and four clocks let a program fit constants to them. Each kind plays the key plan of its public script above; their frames are public.
     "clock-idle-1": (937700290, 300, []),
     "clock-idle-2": (927905838, 300, []),
     "clock-idle-3": (926268441, 300, []),
