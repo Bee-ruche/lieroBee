@@ -20,8 +20,10 @@ the reference's, summed over the judge's key scripts. Exact: the judge counts it
 says so (`EXACT`, `docs/common-judge.md` of Bee-ruche/hive, "Exact figures"): no statistical test, the candidate is
 better beyond doubt when it misses fewer frames than the tip; the scripts are played again at each of the judge's three
 repetitions, and a count that differs from one to another stops the judge with an error, never an acceptance. A
-program that keeps state from one game to the next is refused whatever the order the judge draws: each run of the
-harness plays every script again, last first, and stops when a step shows another screen. The hive keeps both counts
+program that keeps state from one game to the next, or reads memory it never wrote, is refused as soon as it shows:
+each run of the harness plays every script again, last first, and stops when a step shows another screen than the
+first time; a leak that a replay does not show (a flag the first script sets for good) is left to the judge's runs,
+each a fresh process with an order of its own, and to the maintainers' reading. The hive keeps both counts
 besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's. A task asks
 `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
 always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500

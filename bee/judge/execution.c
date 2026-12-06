@@ -14,9 +14,11 @@
              a frame, 32 zero bytes when it shows none;
      e/NAME  « CODE STEPS »: CODE 0 when the program started, 1 when liero_new gave NULL (no frame at all).
    Then it plays every input again, in the reverse order of the list, and checks each step's digest against the one
-   it wrote: a program that keeps state from one game to the next (static variables) draws differently there, and the
-   harness stops with code 2 (the charter, "The contract": a game holds its whole state in struct liero_game). The
-   judge then refuses the program, whichever mode it ran in.
+   it wrote. A program that keeps state from one game to the next (static variables), or reads memory it never wrote,
+   draws differently there whenever its leak shows in a script's first play against its replay, and the harness stops
+   the run with code 2 (the charter, "The contract": a game holds its whole state in struct liero_game): the judge
+   refuses the candidate, whichever mode it ran in. A leak that shows only against a fresh process (a flag the first
+   script sets for good) is left to the judge's runs, each in a fresh process and in an order of its own.
    The judged code cannot tell whether it is verified or measured: before the first call into it, the harness reads
    its parameters to the end of the pipe, copies them, then erases their text, its arguments and its environment.
    Exit code: 0 if all the outputs were written, 2 otherwise (and whatever the program's crash gives). */
@@ -174,7 +176,7 @@ static void play_one(const char *name, int again)
     unsigned long steps, i;
     unsigned char *screen;
     char status[64];
-    int k, fd;
+    int k, fd, started;
     if (n < 16 || memcmp(bundle, "LIEROBE1", 8) != 0)
         die("not a lieroBee bundle", name);
     {
@@ -215,14 +217,16 @@ static void play_one(const char *name, int again)
             read_all(fd, first, sizeof(first), name);
             if (memcmp(first, digest, sizeof(digest)) != 0) {
                 fprintf(stderr, "execution: %s, step %lu: played again after the other scripts, the program draws "
-                                "another screen: a game leaves state for the next\n", name, i + 1);
+                                "another screen: a game leaves state for the next, or reads memory it never wrote\n",
+                        name, i + 1);
                 exit(2);
             }
         }
     }
     if (close(fd) != 0)
         die(again ? "cannot read back" : "cannot write", name);
-    k = snprintf(status, sizeof(status), "%d %lu\n", game ? 0 : 1, steps);
+    started = game != NULL;
+    k = snprintf(status, sizeof(status), "%d %lu\n", started ? 0 : 1, steps);
     liero_free(game);
     if (!again) {
         write_output("e", name, status, (size_t)k);
@@ -233,7 +237,7 @@ static void play_one(const char *name, int again)
         f = fopen(p, "r");
         if (!f || !fgets(line, sizeof(line), f) || strcmp(line, status) != 0) {
             fprintf(stderr, "execution: %s: played again after the other scripts, the program %s: a game leaves state "
-                            "for the next\n", name, game ? "starts where it did not" : "does not start where it did");
+                            "for the next\n", name, started ? "starts where it did not" : "does not start where it did");
             exit(2);
         }
         fclose(f);
@@ -285,7 +289,7 @@ int main(int argc, char **argv)
             continue;
         if (count == MAX_INPUTS)
             die("too many inputs", p);
-        memcpy(names[count++], name, sizeof(name));
+        snprintf(names[count++], sizeof(names[0]), "%s", name);
     }
     fclose(list);
     for (i = 0; i < count; i++)
