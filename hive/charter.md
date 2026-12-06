@@ -117,6 +117,10 @@ A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
 only their seals: a program that draws the public scripts by any other means than computing the game fails it.
 
+The maintainers also play every accepted commit, before they publish it, on key scripts at clocks kept in no repository
+(no task, bee or candidate sees them), against the tip: a step the tip draws right there and the commit does not blocks
+the publication and becomes a task, never a verdict of its own; a program fitted to the public clocks shows there.
+
 ## Never
 
 - **Never stored frames.** The program computes each screen from the data files and the keys. A table of screens, of
