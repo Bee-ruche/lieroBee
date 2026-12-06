@@ -114,7 +114,8 @@ jobs:
             --json tip-itself.json
           code=$?
           [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
-          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True'
+          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True' \
+            || { echo "::error::the tip judged against itself is not correct, exact and timed"; exit 1; }
           cp -r tip broken
           printf '%s\n' '#include "liero.h"' \
             'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
@@ -171,3 +172,27 @@ jobs:
           assert r["judge"]["outcome"] == "correct" and m["B"]["median"] < m["A"]["median"] and m["gain"] > 0 and m["exact"] is True
           assert m["beyond_noise"] is True and not m["degradation_beyond_noise"] and not r["judge"]["suspicious_constructs_by_type"]
           EOF
+      - name: A known failure, against the judge's floor (a program that leaves state for the next game must be refused)
+        run: |
+          set +e
+          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
+          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
+          # The fixture of the step before, with one static counter: every game after a process's first draws pixel 0 in
+          # another colour. The harness plays every script again, last first, so the judge refuses it whatever order it
+          # draws.
+          cp -r first leaky
+          python3 -B - <<'PY'
+          src = open("leaky/src/liero.c").read()
+          new = src.replace("memset(p, 0, LIERO_PIXELS);", "memset(p, 0, LIERO_PIXELS); p[0] = (unsigned char)g->unused;", 1)
+          new = new.replace("return calloc(1, sizeof(struct liero_game));",
+                            "static int liero_games; struct liero_game *g = calloc(1, sizeof(struct liero_game)); if (g) g->unused = liero_games++; return g;", 1)
+          assert new.count("liero_games") == 2 and "p[0] =" in new, "the fixture of the step before changed: change this one"
+          open("leaky/src/liero.c", "w").write(new)
+          PY
+          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b leaky --repetitions "$reps" \
+            --json leaky.json
+          code=$?
+          [ "$code" = 1 ] || { echo "::error::a program that leaves state for the next game was not refused (code $code)"; exit 1; }
+          python3 -B -c 'import json; reason = json.load(open("leaky.json"))["judge"].get("reason") or ""; print(reason); assert "a game leaves state for the next" in reason, "refused, but not by the replay of the harness"' \
+            || { echo "::error::the program that leaves state was refused, but not by the harness's replay"; exit 1; }
+          echo "the known failure was refused, as it must be"
