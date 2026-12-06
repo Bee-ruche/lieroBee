@@ -177,17 +177,18 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
 
-Where the staircase stands, 6 December 2026, after rung 3 was accepted for other frames (the tip misses 2,464): rungs 1
-and 2 are done; rung 3's cursor is untouched, and menu-keys' own level is still wrong (from step 50, before any key,
-its dirt differs from the reference's in 28,250 pixels), which the cursor needs before any of its frames can be right.
-Rung 4 was closed before any bee was dealt it and cut again on its scene; the rest follow it one at a time, each
-needing the one before, so that no two open tasks change `src/` together:
+Where the staircase stands, 6 December 2026, after rung 4 was accepted (`liero-0006`: `game_start_weapons` from 149
+missed steps to 3; the tip misses 2,285 on the public scripts before the clocks, 9,420 with them): rungs 1 and 2 are
+done; rung 3's cursor is untouched, and the level behind the menu is right at the first four clocks alone (from step 50
+of menu-keys, before any key, its dirt differs from the reference's in about 28,000 pixels), which the cursor needs
+before any of its frames can be right. The rest follow one at a time, each needing the one before, so that no two open
+tasks change `src/` together; the three were written again, before any was published, to be judged at every clock:
 
-- **NEW GAME and the weapons** (`liero-0006`, the re-cut of `liero-0004`): `game_start_weapons`, of which the tip draws
-  none of 149 steps;
-- **menu-keys' level** (`liero-0007`): `menu_keys_idle`, 50 of 99 steps missed;
-- **the menu's cursor** (`liero-0008`): `menu_keys_cursor`, 601 of 601 steps missed;
-- **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698 steps missed.
+- **the level and the menu at any clock** (`liero-0007`): `clocks_menu`, 2,944 of 3,808 steps missed, and
+  `menu_keys_idle`, 50 of 99;
+- **the menu's cursor** (`liero-0008`): `clocks_cursor`, 2,404 of 2,404, and `menu_keys_cursor`, 601 of 601;
+- **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698, and `clocks_game`,
+  1,192 of 1,192.
 
 ## Exploration
 
