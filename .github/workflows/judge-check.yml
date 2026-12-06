@@ -114,7 +114,8 @@ jobs:
             --json tip-itself.json
           code=$?
           [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
-          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True'
+          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True' \
+            || { echo "::error::the tip judged against itself is not correct, exact and timed"; exit 1; }
           cp -r tip broken
           printf '%s\n' '#include "liero.h"' \
             'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
@@ -192,5 +193,6 @@ jobs:
             --json leaky.json
           code=$?
           [ "$code" = 1 ] || { echo "::error::a program that leaves state for the next game was not refused (code $code)"; exit 1; }
-          python3 -B -c 'import json; print(json.load(open("leaky.json"))["judge"].get("reason"))'
+          python3 -B -c 'import json; reason = json.load(open("leaky.json"))["judge"].get("reason") or ""; print(reason); assert "a game leaves state for the next" in reason, "refused, but not by the replay of the harness"' \
+            || { echo "::error::the program that leaves state was refused, but not by the harness's replay"; exit 1; }
           echo "the known failure was refused, as it must be"
