@@ -44,7 +44,7 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 
 **Time.** The judge runs the harness six times for each side (verification, a warm-up, three repetitions, and once
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
-(`judge.timeout_seconds`); one of the tip took TIPTIME seconds (measured 6 December). A program that plays the 3,500
+(`judge.timeout_seconds`); one of the tip took 20 seconds (measured 6 December). A program that plays the 3,500
 steps of all the scripts in more than about 20 seconds risks being refused as too slow: every task's worker keeps its
 program well under that (`sh bee/check.sh` shows the time it takes).
 
