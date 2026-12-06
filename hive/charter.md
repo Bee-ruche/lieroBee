@@ -193,6 +193,21 @@ tasks change `src/` together; the three were written again, before any was publi
 - **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698, and `clocks_game`,
   1,192 of 1,192.
 
+liero-0007 and liero-0008 were accepted the same evening. On 6 December 2026, at main b6ff7a2, the tip
+misses 2,983 steps. It misses none of the menu or the cursor at any clock, but 415 of the 596 `clocks_weapons`
+steps, the game's 698 and 1,192, and 675 of held-1's 1,000. Of those 415 weapon steps, about 412 are the random
+lists at clock-game-2, 3 and 4, wrong from their first picture on, and 3 are clock-game-1's, from step 317, the same
+three steps that game-start misses. Planned after liero-0009:
+
+- **the weapon screen at any clock** (`liero-0010`): `clocks_weapons`, its goal 0.9, so that the lists are right at
+  all three clocks that now miss them, and not only at one or two.
+
+What follows is planned at liero-0009's verdict, from the figures then: the game's frames that liero-0009 leaves (its
+goal asks 0.1 of them), and the weapon screen's three steps after a press, if liero-0010 leaves them. Rung 6 (moving,
+jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
+(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
+dealt: the judge takes them from the branch `hive`.
+
 ## Exploration
 
 Most of what a rung needs is unknown at the cut: where LIERO.EXE keeps its tables, how LIERO.CHR packs its sprites,
