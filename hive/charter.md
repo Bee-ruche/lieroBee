@@ -16,7 +16,12 @@ says, frame by frame, whether a finding was right.
 ## What counts as progress
 
 One figure: **`frames_missed`**, the steps whose screen (64,000 pixels and the 768 bytes of the palette) differs from
-the reference's, summed over the judge's key scripts. Exact: the judge counts it, it carries no noise. A task asks
+the reference's, summed over the judge's key scripts. Exact: the judge counts it, it carries no noise, and the plug-in
+says so (`EXACT`, `docs/common-judge.md` of Bee-ruche/hive, "Exact figures"): no statistical test, the candidate is
+better beyond doubt when it misses fewer frames than the tip; the scripts are played again at each of the judge's two
+repetitions, and a count that differs from one to the other stops the judge with an error, never an acceptance. The
+hive keeps both counts besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's.
+A task asks
 `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
 always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 3,500
 steps, about four screens at the start, one screen once fewer than a thousand are missed.
@@ -26,7 +31,12 @@ draws too. A candidate that draws one new frame right and loses one the tip had 
 
 Because the gain is a share of what the tip still misses, the same frames are a larger share as the tip improves:
 the cutter computes each task's `min` from the frames it targets and the tip's `frames_missed` at the time of the cut
-(the tally gives it), never from an older figure. When the tip misses nothing, there is no gain left to ask: the
+(the tally gives it), never from an older figure. The backlog's goals stay relative (`gain_frames_missed` with a
+« min »), not absolute bounds (`value_frames_missed` with a « max »): the staircase is a chain, the deterministic cutter
+publishes each rung as the backlog writes it once the rung before is done, and lowers a stuck task's goal only on a
+figure the project floors; a bound written before the rungs below it land is met by any gain once one of them goes
+further than planned. A task written at its cut, from the tip's count at that time, may ask an absolute bound instead,
+always with `sure_frames_missed` at least 1 beside it. When the tip misses nothing, there is no gain left to ask: the
 project is done for its scripts, and new scripts (a weapon, a level) are the architect's to capture.
 
 **Time.** The judge plays every script about nine times for each side (verification, a warm-up, six repetitions, and

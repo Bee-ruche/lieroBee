@@ -37,7 +37,7 @@
  },
  "judge": {
   "kind": "common",
-  "repetitions": 6,
+  "repetitions": 2,
   "timeout_seconds": 900,
   "metrics": [
    "suspects",
@@ -55,7 +55,9 @@
    "outputs_compared",
    "gain_frames_missed",
    "sure_frames_missed",
-   "worse_frames_missed"
+   "worse_frames_missed",
+   "value_frames_missed",
+   "base_frames_missed"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
