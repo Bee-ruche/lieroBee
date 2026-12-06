@@ -41,9 +41,9 @@ always with `sure_frames_missed` at least 1 beside it. When the tip misses nothi
 project is done for its scripts, and new scripts (a weapon, a level) are the architect's to capture.
 
 **Time.** The judge plays every script six times for each side (verification, a warm-up, three repetitions, and once
-more apart); a judgement has 900 seconds (`judge.timeout_seconds`), and the tip of 6 December takes 13. A program that plays
-the 3,500 steps of all the scripts in more than about 45 seconds risks being refused as too slow: every task's worker
-keeps its program well under that (`sh bee/check.sh` shows the time it takes).
+more apart); a judgement has 900 seconds (`judge.timeout_seconds`); one of the tip took 13 seconds (measured 6 December).
+A program that plays the 3,500 steps of all the scripts in more than about 45 seconds risks being refused as too slow:
+every task's worker keeps its program well under that (`sh bee/check.sh` shows the time it takes).
 
 ## The contract
 
