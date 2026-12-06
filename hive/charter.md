@@ -202,8 +202,18 @@ three steps that game-start misses. Planned after liero-0009:
 - **the weapon screen at any clock** (`liero-0010`): `clocks_weapons`, its goal 0.9, so that the lists are right at
   all three clocks that now miss them, and not only at one or two.
 
-What follows is planned at liero-0009's verdict, from the figures then: the game's frames that liero-0009 leaves (its
-goal asks 0.1 of them), and the weapon screen's three steps after a press, if liero-0010 leaves them. Rung 6 (moving,
+liero-0009 was accepted that night. On 6 December 2026, at main 8b352fc, the tip misses 2,089 steps. Every game
+script draws steps 403 to 551 right, the two viewports and the loading bars, and misses every step from 552 on, where
+the worms come into the level: 149 at each clock (`clocks_game`, 596) and 549 in game-start (`game_start_game`).
+held-1 misses 526 of its 1,000. The 3 weapon steps of clock-game-1 and game-start are 317, 332 and 397, each two steps
+after a press of player 1 (315, 330, 395). Planned after liero-0010:
+
+- **the game with no key at any clock** (`liero-0011`): `clocks_game` and `game_start_game`, each goal 0.9, so that the
+  worms' places are right at all four clocks; they follow the random draws, the weapon lists' among them. If
+  liero-0010's verdict leaves either scene at 0 missed, the line is written again before its cut: a scene with nothing
+  missed has no gain to ask.
+
+The weapon screen's three steps are planned at liero-0010's verdict, if it leaves them. Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
 dealt: the judge takes them from the branch `hive`.
