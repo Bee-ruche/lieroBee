@@ -156,6 +156,9 @@ the publication and becomes a task, never a verdict of its own; a program fitted
 - **Never LIERO.SND**, nor any sound: the judge needs none, and Liero's sound file holds sounds from other games.
 - **Never a change to `bee/`, `include/`, `hive/`, `tools/`** (protected): the judge, the contract and the reference
   are the architect's.
+- **Never a task on the first game frames judged on the total** (`liero-0005`, taken out of the backlog on 6 December
+  2026, its need closed): `liero-0009` asks for the same frames on their own scenes, `game_start_game` and
+  `clocks_game`.
 
 ## The staircase
 
