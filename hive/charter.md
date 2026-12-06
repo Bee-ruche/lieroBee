@@ -122,7 +122,10 @@ right, and gives nothing a program could put in the screen's place: only the fra
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
-added so that tuning constants to the public clocks costs more than making the level as the original does.
+added so that tuning constants to the public clocks costs more than making the level as the original does. On
+6 December 2026 the tip (liero-0006) drew little more than the first screen at them: it missed 2,944 of the 3,808
+`clocks_menu` steps, all 2,404 of `clocks_cursor`, 595 of 596 of `clocks_weapons` and all 1,192 of `clocks_game`; at
+one clock it misses a step of the menu the tip before it drew right, its menu's timing fitted to the first four clocks.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
