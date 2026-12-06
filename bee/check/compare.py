@@ -13,10 +13,28 @@ SCENES = {
     "held-1": ((1, "held_1"),),
     "menu-idle": ((1, "menu_idle"),),
     "menu-keys": ((1, "menu_keys_idle"), (100, "menu_keys_cursor")),
+    # The clocks (6 December 2026): sixteen more times of day, each kind with the key plan of its script above. Their
+    # scenes share four names, each figure summed over its scripts: a task about « any clock » is judged on all of them.
+    "clock-idle-1": ((1, "clocks_menu"),),
+    "clock-idle-2": ((1, "clocks_menu"),),
+    "clock-idle-3": ((1, "clocks_menu"),),
+    "clock-idle-4": ((1, "clocks_menu"),),
+    "clock-idle-5": ((1, "clocks_menu"),),
+    "clock-idle-6": ((1, "clocks_menu"),),
+    "clock-idle-7": ((1, "clocks_menu"),),
+    "clock-idle-8": ((1, "clocks_menu"),),
+    "clock-keys-1": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-2": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-3": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-keys-4": ((1, "clocks_menu"), (100, "clocks_cursor")),
+    "clock-game-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
 }
 
 reference, results = sys.argv[1:3]
-total, scenes = 0, []
+total, scenes, unscened = 0, {}, []
 for name in sorted(n[:-7] for n in os.listdir(reference) if n.endswith(".sha256")):
     ref = [bytes.fromhex(l) for l in open(os.path.join(reference, name + ".sha256")).read().split()]
     path = os.path.join(results, "h", name)
@@ -29,12 +47,13 @@ for name in sorted(n[:-7] for n in os.listdir(reference) if n.endswith(".sha256"
     note = "" if len(mine) == len(ref) else f" (the harness wrote {len(mine)} of {len(ref)} steps: did the program crash?)"
     print(f"{name}: {sum(right)} of {len(ref)} steps drawn right" + (f", first missed: step {first}" if first else "") + note)
     starts = [s for s, _ in SCENES.get(name, ())] + [len(ref) + 1]
-    for (start, scene), end in zip(SCENES.get(name, ()), starts[1:]):
-        scenes.append(f"  frames_missed_{scene}: {end - start - sum(right[start - 1:end - 1])} of {end - start} "
-                      f"(steps {start} to {end - 1})")
+    for (start, scene), end in zip(SCENES.get(name, ()), starts[1:]):  # a scene's figure sums over its scripts
+        counts = scenes.setdefault(scene, [0, 0])
+        counts[0] += end - start - sum(right[start - 1:end - 1])
+        counts[1] += end - start
     if name not in SCENES:
-        scenes.append(f"  {name}: in no scene (bee/judge/project.py's SCENES): the judge refuses to run")
+        unscened.append(f"  {name}: in no scene (bee/judge/project.py's SCENES): the judge refuses to run")
 print(f"frames_missed: {total}")
-print("\n".join(scenes))
+print("\n".join([f"  frames_missed_{s}: {m} of {n} steps" for s, (m, n) in scenes.items()] + unscened))
 names = {n[:-7] for n in os.listdir(reference) if n.endswith(".sha256")}
 sys.exit(0 if names == set(SCENES) else "the scripts and the scenes do not match: the judge refuses to run")
