@@ -31,6 +31,11 @@ SCENES = {
     "clock-game-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    # Four more game clocks (7 December 2026), in the same three scenes: the weapon screen's timing follows the level.
+    "clock-game-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-6": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-7": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-8": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
 }
 
 reference, results = sys.argv[1:3]
