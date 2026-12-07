@@ -212,13 +212,19 @@ held-1 misses 526 of its 1,000. The 3 weapon steps of clock-game-1 and game-star
 after a press of player 1 (315, 330, 395). Planned after liero-0010:
 
 - **the game with no key at any clock** (`liero-0011`): `clocks_game` and `game_start_game`, each goal 0.9, so that the
-  worms' places are right at all four clocks; they follow the random draws, the weapon lists' among them. If
+  worms' places are right at every clock; they follow the random draws, the weapon lists' among them. If
   liero-0010's verdict leaves either scene at 0 missed, the line is written again before its cut: a scene with nothing
   missed has no gain to ask.
 
 liero-0010 was accepted on 7 December 2026 (main 11b7a13, 1,685 steps missed). The weapon screen's timing, not
 its lists, was what the clocks missed: its black palette and picture follow a pass over the level when NEW GAME is
-chosen. It leaves `clocks_weapons` at 12, the three steps at each clock, and `game_start_weapons` at 3. Planned after
+chosen. It leaves `clocks_weapons` at 12, the three steps at each clock, and `game_start_weapons` at 3. Its two
+phases were fitted to the clocks, so four more game clocks were added that day (main 220a0ca). The tip draws the weapon
+screen at its time at all eight, and misses 2,325 steps:
+- `clocks_weapons`: 24 of 1,192, the same three steps at every clock;
+- `clocks_game`: 1,224 of 2,384, from step 552 at seven clocks and from step 520 at clock-game-6.
+
+liero-0011, published before them, keeps its goal: 0.9 of `clocks_game` now asks all eight clocks. Planned after
 liero-0011:
 
 - **the weapon screen's steps after a press** (`liero-0012`): `clocks_weapons` and `game_start_weapons`, each goal 0.9,
