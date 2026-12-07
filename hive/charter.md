@@ -248,6 +248,20 @@ to the worms, the worms falling) and then a settled screen that only the palette
 - **the game's first moments** (`liero-0014`, parent liero-0011): what the settled screen leaves of both scenes, 0.9
   each. If liero-0013 leaves either scene at 0 missed, the line is written again before its cut.
 
+liero-0012 and liero-0013 were accepted on 7 December 2026. liero-0012 drew the weapon screen right at every clock
+(`clocks_weapons` 0). liero-0013 drew the settled screen and the worms' arrival: `game_start_game` 0, `clocks_game` 521 of
+2,682, five game clocks right on every step. At two of the maintainers' private game clocks the menu came at another
+step than the tip draws it; one was published as `clock-game-10` (main fe4fb41), where the menu's first picture comes
+at step 55, ten steps before clock-game-1's. With it the tip misses 1,376 steps: `clocks_menu` 199 (55-253 there),
+`clocks_weapons` 11 (254-264 there), `clocks_game` 670 (clock-game-2 from 574, clock-game-4 and 10 from 552,
+clock-game-6 520-585 and from 611, clock-game-9 from 612). Planned, one after the other:
+
+- **the menu at its time at every clock** (`liero-0015`): how long the level takes to make before the menu shows,
+  `clocks_menu` 0.9;
+- **the game's first moments** (`liero-0014`, written again, since `game_start_game` has nothing left to gain): where the
+  viewports go, the bonuses, what falls while the bars load, `clocks_game` 0.9, after liero-0015 in case
+  clock-game-10's game follows the menu's time.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
