@@ -37,6 +37,7 @@ SCENES = {
     "clock-game-7": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-8": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-9": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-10": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
 }
 
 reference, results = sys.argv[1:3]
