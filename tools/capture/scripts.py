@@ -57,6 +57,10 @@ PLANS = {
     "clock-game-6": (940408277, 700, GAME_PLAN),
     "clock-game-7": (910029824, 700, GAME_PLAN),
     "clock-game-8": (907629531, 700, GAME_PLAN),
+    # A ninth (7 December 2026), not drawn: a clock the maintainers kept private until liero-0010 was right at the eight
+    # public game clocks and wrong there (its weapon screen's timing fitted to the clocks), published then, and
+    # replaced by a fresh private one.
+    "clock-game-9": (940123457, 700, GAME_PLAN),
 }
 
 
