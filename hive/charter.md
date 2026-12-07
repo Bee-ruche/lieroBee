@@ -279,6 +279,15 @@ clock-game-9 from 612, clock-game-11 from 608). Planned, one after the other:
   for the menu;
 - **the menu's first picture at every clock** (`liero-0016`): what decides how long it stays, `clocks_menu` 0.9.
 
+liero-0014 was accepted the same day: the worms' fall and the bonuses made while the bars load, their bounce, the rows
+above the level read through the original's row table, and the level's start moved to 0.368. The fall and the bounce
+are fitted to the frames, not yet read from LIERO.EXE. The maintainers' private game clocks were right before and stay
+right. With it the tip misses 668 steps (main 6ed699a): `clocks_menu` 157 (clock-game-11 65-221), `clocks_game` 15
+(clock-game-6 520-534), `held_1` 496. Planned, in either order:
+
+- **the menu's first picture at every clock** (`liero-0016`), as above;
+- **a bonus as it appears** (`liero-0017`): the flash before the box, `clocks_game` 0.9.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
