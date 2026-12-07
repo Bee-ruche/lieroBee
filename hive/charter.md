@@ -46,10 +46,10 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the sixteen clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the twenty clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 4, 254-402 | « Select your weapons » at four clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 4, 403-700 | the game's first 298 steps at four clocks | |
+| `clocks_weapons` | clock-game-1 to 8, 254-402 | « Select your weapons » at eight clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 8, 403-700 | the game's first 298 steps at eight clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -118,7 +118,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `held-1` | 1,000 | 951234567 | the menu, NEW GAME, weapons randomized and chosen, worms moving and jumping | **never published** |
 | `clock-idle-1` to `8` | 300 each | drawn at random in 1998-1999 | menu-idle's (no key) | public |
 | `clock-keys-1` to `4` | 700 each | the same | menu-keys' keys | public |
-| `clock-game-1` to `4` | 700 each | the same | game-start's keys, to step 700 | public |
+| `clock-game-1` to `8` | 700 each | the same | game-start's keys, to step 700 | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -126,6 +126,9 @@ added so that tuning constants to the public clocks costs more than making the l
 6 December 2026 the tip (liero-0006) drew little more than the first screen at them: it missed 2,944 of the 3,808
 `clocks_menu` steps, all 2,404 of `clocks_cursor`, 595 of 596 of `clocks_weapons` and all 1,192 of `clocks_game`; at
 one clock it misses a step of the menu the tip before it drew right, its menu's timing fitted to the first four clocks.
+On 7 December 2026 liero-0010 drew the weapon screen at its time with two phases fitted to the clocks: right at the
+four public game clocks, wrong at one of the maintainers' private ones. Four more game clocks were added the same day
+(`clock-game-5` to `8`, drawn from a written seed in `tools/capture/scripts.py`), in the same three scenes.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,

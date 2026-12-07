@@ -50,6 +50,13 @@ PLANS = {
     "clock-game-2": (942746213, 700, GAME_PLAN),
     "clock-game-3": (923278765, 700, GAME_PLAN),
     "clock-game-4": (921026397, 700, GAME_PLAN),
+    # Four more game clocks (7 December 2026): four draws, in this order, of random.Random("lierobee public game clocks,
+    # 7 December 2026").randint(883612800, 946684799). The weapon screen's timing follows the level, and four clocks let
+    # a program fit its phases to them. Their frames are public.
+    "clock-game-5": (889890995, 700, GAME_PLAN),
+    "clock-game-6": (940408277, 700, GAME_PLAN),
+    "clock-game-7": (910029824, 700, GAME_PLAN),
+    "clock-game-8": (907629531, 700, GAME_PLAN),
 }
 
 
