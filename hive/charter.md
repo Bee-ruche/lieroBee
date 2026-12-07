@@ -294,6 +294,16 @@ bounce now read from LIERO.EXE (0x725f) in place of the fitted rule. Every game 
 `held_1` 496. What stays fitted to the clocks: the worm's fall, the level's start (0.368), and where LIERO.EXE is loaded,
 for the rows above the level. Left: liero-0016, the menu's first picture.
 
+liero-0016 was accepted the same day, the first verdict under a recorded judge version: one constant, the first
+picture's time (`PICTURE_AFTER` 3.431), set within the 0.016 of a step the twenty-six public scripts allow. Every public
+step is right; the tip misses `held_1`'s 496 alone (main 578238c). At one of the maintainers' private idle clocks it
+still missed one step: there the original's palette is half made black, caught by the frame partway through its write,
+a step no public clock showed. That clock was published as `clock-idle-9`, and with it the tip misses 497 steps:
+`clocks_menu` 1 (clock-idle-9's step 65) and `held_1` 496. Planned:
+
+- **the palette caught as it goes black** (`liero-0018`): when, within a step, the original writes the black palette,
+  so that the frame shows it half written where it does; `clocks_menu` 0.9.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge: the judge takes them from the branch
