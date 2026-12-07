@@ -288,10 +288,17 @@ right. With it the tip misses 668 steps (main 6ed699a): `clocks_menu` 157 (clock
 - **the menu's first picture at every clock** (`liero-0016`), as above;
 - **a bonus as it appears** (`liero-0017`): the flash before the box, `clocks_game` 0.9.
 
+liero-0017 was accepted the same day: what shows where a bonus appears, each bonus's picture by its kind, and the
+bounce now read from LIERO.EXE (0x725f) in place of the fitted rule. Every game clock is right on every step
+(`clocks_game` 0). With it the tip misses 653 steps (main e21ac06): `clocks_menu` 157 (clock-game-11 65-221) and
+`held_1` 496. What stays fitted to the clocks: the worm's fall, the level's start (0.368), and where LIERO.EXE is loaded,
+for the rows above the level. Left: liero-0016, the menu's first picture.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
-(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
-dealt: the judge takes them from the branch `hive`.
+(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge: the judge takes them from the branch
+`hive`, its files first and the settings after. Since the hive at bd3e167 (main 2ad7c6b) each deal is judged by the
+judge version it was dealt under, so they can land while a task is dealt.
 
 ## Exploration
 
