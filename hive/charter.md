@@ -223,16 +223,24 @@ after a press of player 1 (315, 330, 395). Planned after liero-0010:
 liero-0010 was accepted on 7 December 2026 (main 11b7a13, 1,685 steps missed). The weapon screen's timing, not
 its lists, was what the clocks missed: its black palette and picture follow a pass over the level when NEW GAME is
 chosen. It leaves `clocks_weapons` at 12, the three steps at each clock, and `game_start_weapons` at 3. Its two
-phases were fitted to the clocks, so four more game clocks were added that day (main 220a0ca). The tip draws the weapon
-screen at its time at all eight, and misses 2,325 steps:
-- `clocks_weapons`: 24 of 1,192, the same three steps at every clock;
-- `clocks_game`: 1,224 of 2,384, from step 552 at seven clocks and from step 520 at clock-game-6.
+phases were fitted to the clocks, so four more game clocks were added that day (main 220a0ca), and the tip then drew the
+weapon screen at its time at all eight. A private clock it misses was published as `clock-game-9` (main f7d292a). With
+it the tip misses 2,611 steps:
+- `clocks_weapons`: 161 of 1,341, every step from 265 to 401 at clock-game-9, and the three steps at every clock;
+- `clocks_game`: 1,373 of 2,682, from step 552 at eight clocks and from step 520 at clock-game-6.
 
-liero-0011, published before them, keeps its goal: 0.9 of `clocks_game` now asks all eight clocks. Planned after
-liero-0011:
+liero-0011, the game with no key, was given back as out of reach by the only member with an acceptance, with no
+signal (`released_by_all`), and never dealt to that member again. It is closed and cut in two, each part judged on
+figures that part alone can move. After the loading bars, every game script shows a moving part (the viewports going
+to the worms, the worms falling) and then a settled screen that only the palette changes: about 478 of game-start's
+549 missed steps and 595 of the clocks' 1,373. Planned, one after the other:
 
-- **the weapon screen's steps after a press** (`liero-0012`): `clocks_weapons` and `game_start_weapons`, each goal 0.9,
-  which asks all of them.
+- **the weapon screen at every clock** (`liero-0012`, written again): its time at clock-game-9 and the three steps after
+  a press, `clocks_weapons` and `game_start_weapons`, each goal 0.9;
+- **the game's settled screen** (`liero-0013`, parent liero-0011): `game_start_game` 0.8 and `clocks_game` 0.35, so the
+  settled screen at most clocks;
+- **the game's first moments** (`liero-0014`, parent liero-0011): what the settled screen leaves of both scenes, 0.9
+  each. If liero-0013 leaves either scene at 0 missed, the line is written again before its cut.
 
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
