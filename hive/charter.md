@@ -46,7 +46,7 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the twenty-three clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the twenty-four clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11, 254-402 | « Select your weapons » at eleven clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700 | the game's first 298 steps at eleven clocks | |
@@ -122,6 +122,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-game-9` | 700 | 940123457, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-10` | 700 | 912340675, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-11` | 700 | 914610490, a former private clock (not drawn) | game-start's keys, to step 700 | public |
+| `clock-idle-9` | 300 | 922222229, a former private clock (not drawn) | menu-idle's (no key) | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -143,6 +144,11 @@ understood from one fitted again.
 liero-0015 then set the level's start to the middle of what the twenty-two public clocks allow, and drew the menu
 right at all of them; at the private clock kept to tell, it missed the very steps it missed before. So that clock was
 published as `clock-game-11`, and a fresh private clock took its place.
+liero-0016 then set the menu's first picture to what the twenty-six public scripts allow, and drew every public step
+right. At one private idle clock it still missed one step, as the tips before it had. On
+that step the original's palette is half made black: it writes the palette from colour 0 up, and the frame catches the
+write at colour 213. No public clock shows such a step, and no rule drawn on whole steps can. So that clock was published
+as `clock-idle-9`, and a fresh private clock took its place.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
