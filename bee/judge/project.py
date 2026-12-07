@@ -73,6 +73,7 @@ SCENES = {
     "clock-game-7": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-8": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-9": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    "clock-game-10": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
 }
 SCENE_NAMES = tuple(dict.fromkeys(scene for scenes in SCENES.values() for _, scene in scenes))  # each once
 FIGURES = ("frames_missed",) + tuple(f"frames_missed_{scene}" for scene in SCENE_NAMES)

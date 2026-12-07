@@ -61,6 +61,10 @@ PLANS = {
     # public game clocks and wrong there (its weapon screen's timing fitted to the clocks), published then, and
     # replaced by a fresh private one.
     "clock-game-9": (940123457, 700, GAME_PLAN),
+    # A tenth (7 December 2026), not drawn either: a private clock where the menu has been wrong since liero-0007 (its
+    # level-and-menu timing fitted to the clocks), while all twenty-one public clocks drew the menu right; published
+    # then, and replaced by a fresh private one.
+    "clock-game-10": (912340675, 700, GAME_PLAN),
 }
 
 
