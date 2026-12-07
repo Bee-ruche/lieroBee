@@ -305,7 +305,8 @@ picture's time (`PICTURE_AFTER` 3.431), set within the 0.016 of a step the twent
 step is right; the tip misses `held_1`'s 496 alone (main 578238c). At one of the maintainers' private idle clocks it
 still missed one step: there the original's palette is half made black, caught by the frame partway through its write,
 a step no public clock showed. That clock was published as `clock-idle-9`, and with it the tip misses 497 steps:
-`clocks_menu` 1 (clock-idle-9's step 65) and `held_1` 496. Planned:
+`clocks_menu` 1 (clock-idle-9's step 65) and `held_1` 496. The fresh private clock drawn in its place shows such a step
+too, caught at another point of the write: a rule fitted to clock-idle-9 alone will show there. Planned:
 
 - **the palette caught as it goes black** (`liero-0018`): when, within a step, the original writes the black palette,
   so that the frame shows it half written where it does; `clocks_menu` 0.9.
