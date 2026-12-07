@@ -23,6 +23,7 @@ SCENES = {
     "clock-idle-6": ((1, "clocks_menu"),),
     "clock-idle-7": ((1, "clocks_menu"),),
     "clock-idle-8": ((1, "clocks_menu"),),
+    "clock-idle-9": ((1, "clocks_menu"),),
     "clock-keys-1": ((1, "clocks_menu"), (100, "clocks_cursor")),
     "clock-keys-2": ((1, "clocks_menu"), (100, "clocks_cursor")),
     "clock-keys-3": ((1, "clocks_menu"), (100, "clocks_cursor")),
