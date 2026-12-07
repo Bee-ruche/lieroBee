@@ -46,7 +46,7 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the twenty-three clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the twenty-four clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11, 254-402 | « Select your weapons » at eleven clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700 | the game's first 298 steps at eleven clocks | |
@@ -122,6 +122,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-game-9` | 700 | 940123457, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-10` | 700 | 912340675, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-11` | 700 | 914610490, a former private clock (not drawn) | game-start's keys, to step 700 | public |
+| `clock-idle-9` | 300 | 922222229, a former private clock (not drawn) | menu-idle's (no key) | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -143,6 +144,11 @@ understood from one fitted again.
 liero-0015 then set the level's start to the middle of what the twenty-two public clocks allow, and drew the menu
 right at all of them; at the private clock kept to tell, it missed the very steps it missed before. So that clock was
 published as `clock-game-11`, and a fresh private clock took its place.
+liero-0016 then set the menu's first picture to what the twenty-six public scripts allow, and drew every public step
+right. At one private idle clock it still missed one step, as the tips before it had. On
+that step the original's palette is half made black: it writes the palette from colour 0 up, and the frame catches the
+write at colour 213. No public clock shows such a step, and no rule drawn on whole steps can. So that clock was published
+as `clock-idle-9`, and a fresh private clock took its place.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -266,10 +272,39 @@ clock-game-6 520-585 and from 611, clock-game-9 from 612). Planned, one after th
   viewports go, the bonuses, what falls while the bars load, `clocks_game` 0.9, after liero-0015 in case
   clock-game-10's game follows the menu's time.
 
+liero-0015 was accepted the same day: the level's start set to 0.344 of a tick, the middle of what the twenty-two public
+clocks allow, and the menu right at all of them (`clocks_menu` 0, `clocks_weapons` 0, `clocks_game` 521, clock-game-10
+right on every step). At the maintainers' private clock kept to tell, the menu stayed wrong on the very same steps; it
+was published as `clock-game-11` (main 248c359). There the menu's first picture stays one step (64), where clock-game-1's
+stays two (63-64), and no value of the level's start draws it right. With it the tip misses 1,267 steps: `clocks_menu`
+157 (65-221 there), `clocks_game` 614 (clock-game-2 from 574, clock-game-4 from 552, clock-game-6 520-585 and from 611,
+clock-game-9 from 612, clock-game-11 from 608). Planned, one after the other:
+
+- **the game's first moments** (`liero-0014`, written again with these figures): where the viewports go, the bonuses,
+  what falls while the bars load, `clocks_game` 0.9; clock-game-11's game is right to step 607, so it does not wait
+  for the menu;
+- **the menu's first picture at every clock** (`liero-0016`): what decides how long it stays, `clocks_menu` 0.9.
+
+liero-0014 was accepted the same day: the worms' fall and the bonuses made while the bars load, their bounce, the rows
+above the level read through the original's row table, and the level's start moved to 0.368. The fall and the bounce
+are fitted to the frames, not yet read from LIERO.EXE. The maintainers' private game clocks were right before and stay
+right. With it the tip misses 668 steps (main 6ed699a): `clocks_menu` 157 (clock-game-11 65-221), `clocks_game` 15
+(clock-game-6 520-534), `held_1` 496. Planned, in either order:
+
+- **the menu's first picture at every clock** (`liero-0016`), as above;
+- **a bonus as it appears** (`liero-0017`): the flash before the box, `clocks_game` 0.9.
+
+liero-0017 was accepted the same day: what shows where a bonus appears, each bonus's picture by its kind, and the
+bounce now read from LIERO.EXE (0x725f) in place of the fitted rule. Every game clock is right on every step
+(`clocks_game` 0). With it the tip misses 653 steps (main e21ac06): `clocks_menu` 157 (clock-game-11 65-221) and
+`held_1` 496. What stays fitted to the clocks: the worm's fall, the level's start (0.368), and where LIERO.EXE is loaded,
+for the rows above the level. Left: liero-0016, the menu's first picture.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
-(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
-dealt: the judge takes them from the branch `hive`.
+(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge: the judge takes them from the branch
+`hive`, its files first and the settings after. Since the hive at bd3e167 (main 2ad7c6b) each deal is judged by the
+judge version it was dealt under, so they can land while a task is dealt.
 
 ## Exploration
 
