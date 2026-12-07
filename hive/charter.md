@@ -46,10 +46,10 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the twenty-two clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the twenty-three clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 10, 254-402 | « Select your weapons » at ten clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 10, 403-700 | the game's first 298 steps at ten clocks | |
+| `clocks_weapons` | clock-game-1 to 11, 254-402 | « Select your weapons » at eleven clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 11, 403-700 | the game's first 298 steps at eleven clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -121,6 +121,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-game-1` to `8` | 700 each | the same | game-start's keys, to step 700 | public |
 | `clock-game-9` | 700 | 940123457, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-10` | 700 | 912340675, a former private clock (not drawn) | game-start's keys, to step 700 | public |
+| `clock-game-11` | 700 | 914610490, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -139,6 +140,9 @@ little at the other two. At those two the menu has been wrong since liero-0007, 
 what the menu does at a time of day is not yet understood, only matched at the public clocks. One of the two was
 published as `clock-game-10`, a fresh private clock took its place, and the other stays private, to tell a timing
 understood from one fitted again.
+liero-0015 then set the level's start to the middle of what the twenty-two public clocks allow, and drew the menu
+right at all of them; at the private clock kept to tell, it missed the very steps it missed before. So that clock was
+published as `clock-game-11`, and a fresh private clock took its place.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -247,6 +251,20 @@ to the worms, the worms falling) and then a settled screen that only the palette
   settled screen at most clocks;
 - **the game's first moments** (`liero-0014`, parent liero-0011): what the settled screen leaves of both scenes, 0.9
   each. If liero-0013 leaves either scene at 0 missed, the line is written again before its cut.
+
+liero-0012 and liero-0013 were accepted on 7 December 2026. liero-0012 drew the weapon screen right at every clock
+(`clocks_weapons` 0). liero-0013 drew the settled screen and the worms' arrival: `game_start_game` 0, `clocks_game` 521 of
+2,682, five game clocks right on every step. At two of the maintainers' private game clocks the menu came at another
+step than the tip draws it; one was published as `clock-game-10` (main fe4fb41), where the menu's first picture comes
+at step 55, ten steps before clock-game-1's. With it the tip misses 1,376 steps: `clocks_menu` 199 (55-253 there),
+`clocks_weapons` 11 (254-264 there), `clocks_game` 670 (clock-game-2 from 574, clock-game-4 and 10 from 552,
+clock-game-6 520-585 and from 611, clock-game-9 from 612). Planned, one after the other:
+
+- **the menu at its time at every clock** (`liero-0015`): how long the level takes to make before the menu shows,
+  `clocks_menu` 0.9;
+- **the game's first moments** (`liero-0014`, written again, since `game_start_game` has nothing left to gain): where the
+  viewports go, the bonuses, what falls while the bars load, `clocks_game` 0.9, after liero-0015 in case
+  clock-game-10's game follows the menu's time.
 
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
