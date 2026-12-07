@@ -213,7 +213,15 @@ after a press of player 1 (315, 330, 395). Planned after liero-0010:
   liero-0010's verdict leaves either scene at 0 missed, the line is written again before its cut: a scene with nothing
   missed has no gain to ask.
 
-The weapon screen's three steps are planned at liero-0010's verdict, if it leaves them. Rung 6 (moving,
+liero-0010 was accepted on 7 December 2026 (main 11b7a13, 1,685 steps missed). The weapon screen's timing, not
+its lists, was what the clocks missed: its black palette and picture follow a pass over the level when NEW GAME is
+chosen. It leaves `clocks_weapons` at 12, the three steps at each clock, and `game_start_weapons` at 3. Planned after
+liero-0011:
+
+- **the weapon screen's steps after a press** (`liero-0012`): `clocks_weapons` and `game_start_weapons`, each goal 0.9,
+  which asks all of them.
+
+Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
 dealt: the judge takes them from the branch `hive`.
