@@ -156,6 +156,9 @@ the publication and becomes a task, never a verdict of its own; a program fitted
 - **Never LIERO.SND**, nor any sound: the judge needs none, and Liero's sound file holds sounds from other games.
 - **Never a change to `bee/`, `include/`, `hive/`, `tools/`** (protected): the judge, the contract and the reference
   are the architect's.
+- **Never a task on the first game frames judged on the total** (`liero-0005`, taken out of the backlog on 6 December
+  2026, its need closed): `liero-0009` asks for the same frames on their own scenes, `game_start_game` and
+  `clocks_game`.
 
 ## The staircase
 
@@ -177,17 +180,43 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
 
-Where the staircase stands, 6 December 2026, after rung 3 was accepted for other frames (the tip misses 2,464): rungs 1
-and 2 are done; rung 3's cursor is untouched, and menu-keys' own level is still wrong (from step 50, before any key,
-its dirt differs from the reference's in 28,250 pixels), which the cursor needs before any of its frames can be right.
-Rung 4 was closed before any bee was dealt it and cut again on its scene; the rest follow it one at a time, each
-needing the one before, so that no two open tasks change `src/` together:
+Where the staircase stands, 6 December 2026, after rung 4 was accepted (`liero-0006`: `game_start_weapons` from 149
+missed steps to 3; the tip misses 2,285 on the public scripts before the clocks, 9,420 with them): rungs 1 and 2 are
+done; rung 3's cursor is untouched, and the level behind the menu is right at the first four clocks alone (from step 50
+of menu-keys, before any key, its dirt differs from the reference's in about 28,000 pixels), which the cursor needs
+before any of its frames can be right. The rest follow one at a time, each needing the one before, so that no two open
+tasks change `src/` together; the three were written again, before any was published, to be judged at every clock:
 
-- **NEW GAME and the weapons** (`liero-0006`, the re-cut of `liero-0004`): `game_start_weapons`, of which the tip draws
-  none of 149 steps;
-- **menu-keys' level** (`liero-0007`): `menu_keys_idle`, 50 of 99 steps missed;
-- **the menu's cursor** (`liero-0008`): `menu_keys_cursor`, 601 of 601 steps missed;
-- **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698 steps missed.
+- **the level and the menu at any clock** (`liero-0007`): `clocks_menu`, 2,944 of 3,808 steps missed, and
+  `menu_keys_idle`, 50 of 99;
+- **the menu's cursor** (`liero-0008`): `clocks_cursor`, 2,404 of 2,404, and `menu_keys_cursor`, 601 of 601;
+- **the first game frames** (`liero-0009`, in place of `liero-0005`): `game_start_game`, 698 of 698, and `clocks_game`,
+  1,192 of 1,192.
+
+liero-0007 and liero-0008 were accepted the same evening. On 6 December 2026, at main b6ff7a2, the tip
+misses 2,983 steps. It misses none of the menu or the cursor at any clock, but 415 of the 596 `clocks_weapons`
+steps, the game's 698 and 1,192, and 675 of held-1's 1,000. Of those 415 weapon steps, about 412 are the random
+lists at clock-game-2, 3 and 4, wrong from their first picture on, and 3 are clock-game-1's, from step 317, the same
+three steps that game-start misses. Planned after liero-0009:
+
+- **the weapon screen at any clock** (`liero-0010`): `clocks_weapons`, its goal 0.9, so that the lists are right at
+  all three clocks that now miss them, and not only at one or two.
+
+liero-0009 was accepted that night. On 6 December 2026, at main 8b352fc, the tip misses 2,089 steps. Every game
+script draws steps 403 to 551 right, the two viewports and the loading bars, and misses every step from 552 on, where
+the worms come into the level: 149 at each clock (`clocks_game`, 596) and 549 in game-start (`game_start_game`).
+held-1 misses 526 of its 1,000. The 3 weapon steps of clock-game-1 and game-start are 317, 332 and 397, each two steps
+after a press of player 1 (315, 330, 395). Planned after liero-0010:
+
+- **the game with no key at any clock** (`liero-0011`): `clocks_game` and `game_start_game`, each goal 0.9, so that the
+  worms' places are right at all four clocks; they follow the random draws, the weapon lists' among them. If
+  liero-0010's verdict leaves either scene at 0 missed, the line is written again before its cut: a scene with nothing
+  missed has no gain to ask.
+
+The weapon screen's three steps are planned at liero-0010's verdict, if it leaves them. Rung 6 (moving,
+jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
+(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
+dealt: the judge takes them from the branch `hive`.
 
 ## Exploration
 
