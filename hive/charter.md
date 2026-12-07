@@ -266,6 +266,19 @@ clock-game-6 520-585 and from 611, clock-game-9 from 612). Planned, one after th
   viewports go, the bonuses, what falls while the bars load, `clocks_game` 0.9, after liero-0015 in case
   clock-game-10's game follows the menu's time.
 
+liero-0015 was accepted the same day: the level's start set to 0.344 of a tick, the middle of what the twenty-two public
+clocks allow, and the menu right at all of them (`clocks_menu` 0, `clocks_weapons` 0, `clocks_game` 521, clock-game-10
+right on every step). At the maintainers' private clock kept to tell, the menu stayed wrong on the very same steps; it
+was published as `clock-game-11` (main 248c359). There the menu's first picture stays one step (64), where clock-game-1's
+stays two (63-64), and no value of the level's start draws it right. With it the tip misses 1,267 steps: `clocks_menu`
+157 (65-221 there), `clocks_game` 614 (clock-game-2 from 574, clock-game-4 from 552, clock-game-6 520-585 and from 611,
+clock-game-9 from 612, clock-game-11 from 608). Planned, one after the other:
+
+- **the game's first moments** (`liero-0014`, written again with these figures): where the viewports go, the bonuses,
+  what falls while the bars load, `clocks_game` 0.9; clock-game-11's game is right to step 607, so it does not wait
+  for the menu;
+- **the menu's first picture at every clock** (`liero-0016`): what decides how long it stays, `clocks_menu` 0.9.
+
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
 (`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge, only while no task of the project is
