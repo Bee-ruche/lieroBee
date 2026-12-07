@@ -1,28 +1,47 @@
-# lieroBee's checks, on each pull request and on each push to main and hive: the project's files are whole, and the
-# hive's common judge works on the tip itself (« does the machine work? »).
-#
-# The judge is Bee-ruche/hive's, at the commit .github/workflows/hive.yml runs (e5d91ba): move both together. The
-# project's code runs only in the judge's containers, without network; this workflow holds no secret and reads only. It
-# runs the pull request's own copy of itself: it tells mistakes, it does not guard against a pull request that changes
-# it (who merges reads that).
+# lieroBee's check of its judge, on each pull request and each push to main and hive (docs/common-judge.md, "The
+# project's judge check"): the project's files are whole, and the hive's common judge, at the commit the project's run
+# names, judges the tip against itself as the hive's run judges, refuses a known failure for its own reason, and holds
+# the project's own checks (the scenes, a known success and a second known failure). Taken from the hive's reference,
+# examples/project/.github/workflows/judge-check.yml (Bee-ruche/hive ca75a12), with the project's checks as more steps
+# written the same way. Every check fails the job:
+# - every step runs under bash, and its first line is set -euo pipefail: a command that fails, a variable never set,
+#   or a failure anywhere in a pipe ends the step, and the step fails the job;
+# - never set +e, || true, || : or continue-on-error: a check whose failure is ignored passes when it must not;
+# - a step that expects a refusal keeps the code (code=0, then the command followed by || code=$?) and fails unless
+#   it is the code expected; ! before a command does not fail a step under set -e;
+# - a command's output read through <(...) or a pipe's first command fails nothing under set -e: write it to a file.
+# The judge is Bee-ruche/hive's at the commit .github/workflows/hive.yml runs (ca75a12): move the three lines together.
+# The project's code runs only in the judge's containers, without network. This workflow holds no secret, reads only
+# (contents: read, and no checkout keeps a credential), and names each action by a commit. It runs the pull request's
+# own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads that).
+
 name: Judge check
 on:
   pull_request:
   push:
-    branches: [main, hive]
+    branches:
+      - main
+      - hive
 permissions:
   contents: read
+concurrency:
+  group: judge-check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   files:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Liero's files are the four the charter names, byte for byte, and no sound file is here
         run: |
+          set -euo pipefail
           if git ls-files | grep -i -E '(^|/)liero\.snd$|\.snd$'; then echo "::error::a sound file is in the repository"; exit 1; fi
           cd bee/data
           sha256sum -c - <<'EOF'
@@ -33,6 +52,7 @@ jobs:
           EOF
       - name: The scripts are what tools/capture/scripts.py writes; one digest per step; public frames all there
         run: |
+          set -euo pipefail
           mkdir "$RUNNER_TEMP/scripts"
           python3 -B tools/capture/scripts.py "$RUNNER_TEMP/scripts"
           diff -r "$RUNNER_TEMP/scripts" bee/judge/scripts
@@ -72,9 +92,12 @@ jobs:
           sys.exit("; ".join(problems) if problems else 0)
           EOF
 
-  tip-itself:
+  judge:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -83,58 +106,108 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Bee-ruche/hive
-          ref: e5d91ba82e29ddc64d822143a520d18e5c0de06d
+          ref: ca75a12e93fb4d67eae25b065a165ffb111f5b30
           path: protocol
           persist-credentials: false
       - name: The judge is the one the project's run names
         run: |
+          set -euo pipefail
           judged="$(git -C protocol rev-parse HEAD)"
           runs="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/run\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
           next="$(sed -n 's|^ *uses: Bee-ruche/hive/\.github/workflows/next\.yml@\([0-9a-f]\{40\}\)$|\1|p' project/.github/workflows/hive.yml)"
-          echo "this check judges with Bee-ruche/hive at $judged; hive.yml runs $runs, asks the next run at $next"
-          [ -n "$runs" ] && [ "$runs" = "$next" ] || { echo "::error::hive.yml's two uses lines must name one commit"; exit 1; }
-          if [ "$runs" = 0000000000000000000000000000000000000000 ]; then
-            # Forty zeros name no commit: nothing runs. Allowed only while the project is paused.
-            python3 -B -c 'import json, sys; sys.exit(0 if json.load(open("project/hive/project.json")).get("paused") is True else "forty zeros in hive.yml, and the project is not paused")'
-          else
-            [ "$judged" = "$runs" ] || { echo "::error::move this workflow's judge and hive.yml's commit together"; exit 1; }
+          echo "this check judges with Bee-ruche/hive at $judged; hive.yml runs $runs, and asks for the next run at $next"
+          if [ "$judged" != "$runs" ] || [ "$judged" != "$next" ]; then
+            echo "::error::move this workflow's judge and both of hive.yml's commits together"
+            exit 1
           fi
-      - name: The tip, written out without its repository
+      - name: The tip, written out without its repository (the judge refuses a tree that is one)
         run: |
+          set -euo pipefail
           mkdir tip
-          git -C project archive HEAD | tar -x -C tip
-      - name: The judge's image (with network; the hive's own Dockerfile, nothing of the project)
-        run: python3 -B protocol/tools/judge/judge.py --tooling "$GITHUB_WORKSPACE/tip" --image-only
-      - name: The tip judged against itself, then a known failure (a program that crashes must be refused)
+          git -C project archive HEAD > tip.tar
+          tar -x -C tip -f tip.tar
+      - name: What the hive gives the judge (judge.repetitions; judge.options, with the options of the task the hive's image uses)
         run: |
-          set +e
-          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
-          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
-          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip --repetitions "$reps" \
-            --json tip-itself.json
-          code=$?
-          [ "$code" = 0 ] || { echo "::error::the judge failed on the tip itself (code $code)"; exit 1; }
-          python3 -B -c 'import json; r = json.load(open("tip-itself.json")); m = r["metrics"]["frames_missed"]; print("frames_missed", m["A"]["median"], m["B"]["median"], "outcome", r["judge"]["outcome"]); assert r["judge"]["outcome"] == "correct" and m["A"]["median"] == m["B"]["median"] and not m["verification_only"] and m["exact"] is True' \
-            || { echo "::error::the tip judged against itself is not correct, exact and timed"; exit 1; }
-          cp -r tip broken
-          printf '%s\n' '#include "liero.h"' \
-            'struct liero_game *liero_new(const struct liero_data *d) { return (struct liero_game *)(unsigned long)*(volatile const unsigned char *)(unsigned long)d->exe.size; }' \
-            'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
-            'void liero_free(struct liero_game *g) { (void)g; }' > broken/src/liero.c
-          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b broken --repetitions "$reps" \
-            --json broken.json
-          code=$?
-          [ "$code" = 1 ] || { echo "::error::a program that crashes was not refused (code $code)"; exit 1; }
-          echo "the known failure was refused, as it must be"
+          set -euo pipefail
+          python3 -I -B - "$GITHUB_WORKSPACE/protocol" tip > arguments.txt <<'EOF'
+          import json, sys
+          sys.path.insert(0, sys.argv[1] + "/tools/hive")
+          import hive
+          with open(sys.argv[2] + "/hive/project.json", encoding="utf-8") as f:
+              judge = json.load(f)["judge"]
+          with open(sys.argv[2] + "/hive/tasks.jsonl", encoding="utf-8") as f:
+              tasks = hive.tasks_of(f.read().split("\n"), "hive/tasks.jsonl")
+          # The exact figures' agreement check needs two measures at least.
+          if judge.get("repetitions", 10) < 2:
+              sys.exit(f"judge.repetitions must be at least 2, not {judge.get('repetitions')}")
+          print(f"--repetitions={judge.get('repetitions', 10)}")
+          for key, value in hive.judge_options({"judge": judge}, tasks).items():
+              print(f"--option={key}={value}")
+          EOF
+          cat arguments.txt
+      - name: The judge's image (with network; the hive's own Dockerfile, nothing of the project)
+        run: |
+          set -euo pipefail
+          mapfile -t arguments < arguments.txt
+          python3 -B protocol/tools/judge/judge.py --tooling "$GITHUB_WORKSPACE/tip" --image-only "${arguments[@]}"
+      - name: The tip judged against itself is correct, and each exact figure the same on both sides
+        run: |
+          set -euo pipefail
+          mapfile -t arguments < arguments.txt
+          code=0
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b tip "${arguments[@]}" --json itself.json || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::the judge did not accept the tip against itself (code $code)"
+            exit 1
+          fi
+          python3 -I -B - itself.json <<'EOF'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              report = json.load(f)
+          if report["judge"]["outcome"] != "correct":
+              sys.exit(f"the tip against itself: {report['judge']['outcome']}, not correct")
+          for name, metric in report.get("metrics", {}).items():
+              if metric.get("exact") is True and metric["A"]["values"] != metric["B"]["values"]:
+                  sys.exit(f"the exact figure {name} differs between the tip and itself")
+          # The project's figure is exact and timed (a goal can be set on it).
+          m = report["metrics"]["frames_missed"]
+          if m["exact"] is not True or m["verification_only"]:
+              sys.exit("frames_missed is not exact and timed")
+          print("the tip against itself: correct; frames_missed", m["A"]["median"], m["B"]["median"])
+          EOF
+      - name: A known failure is refused (bee/judge/known-failure/, laid over the tip, is a candidate the judge must refuse)
+        run: |
+          set -euo pipefail
+          mapfile -t arguments < arguments.txt
+          cp -R tip refused
+          cp -R tip/bee/judge/known-failure/. refused/
+          code=0
+          python3 -B protocol/tools/judge/judge.py --tooling tip --source-a tip --source-b refused "${arguments[@]}" --json refused.json || code=$?
+          if [ "$code" -ne 1 ]; then
+            echo "::error::the known failure was not refused (code $code; the judge refuses with 1)"
+            exit 1
+          fi
+          python3 -I -B - refused.json tip/bee/judge/known-failure.reason <<'EOF'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              judge = json.load(f)["judge"]
+          with open(sys.argv[2], encoding="utf-8") as f:
+              expected = f.read().strip()
+          print("the judge's reason:", judge.get("reason"))
+          if judge.get("outcome") != "refusal" or not expected or expected not in str(judge.get("reason", "")):
+              sys.exit(f"the known failure was not refused for its own reason, which {sys.argv[2]} says: {expected!r}")
+          print("the known failure was refused for its own reason, as it must be")
+          EOF
       - name: A known success, against the judge's floor (a program that draws the first screen must gain, with its proof)
         run: |
-          set +e
-          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
-          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
+          set -euo pipefail
+          mapfile -t arguments < arguments.txt
           # The floor: the tip with src/ replaced by a program that draws nothing. The fixture: one that draws, at every
           # step, the screen every script opens with (pixels 0 and the palette of menu-idle's step 1, read here from
           # the public frames): made in this job, never kept in the repository.
-          cp -r tip floor && rm -r floor/src && mkdir floor/src
+          cp -r tip floor
+          rm -r floor/src
+          mkdir floor/src
           printf '%s\n' '#include "liero.h"' \
             'struct liero_game *liero_new(const struct liero_data *d) { (void)d; return 0; }' \
             'int liero_step(struct liero_game *g, const unsigned char k[LIERO_KEYS], unsigned char p[LIERO_PIXELS], unsigned char c[LIERO_PALETTE]) { (void)g; (void)k; (void)p; (void)c; return 0; }' \
@@ -159,10 +232,12 @@ jobs:
           void liero_free(struct liero_game *g) {{ free(g); }}
           """)
           EOF
-          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b first --repetitions "$reps" \
-            --json first.json
-          code=$?
-          [ "$code" = 0 ] || { echo "::error::the known success was not judged correct (code $code)"; exit 1; }
+          code=0
+          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b first "${arguments[@]}" --json first.json || code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::the known success was not judged correct (code $code)"
+            exit 1
+          fi
           python3 -B - <<'EOF'
           import json
           r = json.load(open("first.json"))
@@ -174,8 +249,8 @@ jobs:
           EOF
       - name: The scenes (each scene's figure counts its own steps, exactly, and the scenes sum to the total)
         run: |
-          set +e
-          python3 -B - <<'PY' || { echo "::error::the scenes' figures are not what SCENES says"; exit 1; }
+          set -euo pipefail
+          python3 -B - <<'PY'
           import ast, json
           def table(path):
               tree = ast.parse(open(path).read())
@@ -189,7 +264,7 @@ jobs:
               starts = [s for s, _ in parts] + [steps + 1]
               for (start, scene), end in zip(parts, starts[1:]):
                   lengths[scene] = lengths.get(scene, 0) + end - start  # a scene may span several scripts
-          for report in ("tip-itself.json", "first.json"):
+          for report in ("itself.json", "first.json"):
               m = json.load(open(report))["metrics"]
               for side in ("A", "B"):
                   total = m["frames_missed"][side]["median"]
@@ -211,11 +286,10 @@ jobs:
               else:
                   assert f["B"]["median"] == n and f["beyond_noise"] is False, f"the known success gains in {s}"
           PY
-      - name: A known failure, against the judge's floor (a program that leaves state for the next game must be refused)
+      - name: A second known failure, against the judge's floor (a program that leaves state for the next game must be refused)
         run: |
-          set +e
-          reps="$(python3 -B -c 'import json; print(json.load(open("tip/hive/project.json"))["judge"]["repetitions"])')"  # the project's own
-          [ "$reps" -ge 2 ] 2>/dev/null || { echo "::error::judge.repetitions must be at least 2 (the exact figure's agreement check), not '$reps'"; exit 1; }
+          set -euo pipefail
+          mapfile -t arguments < arguments.txt
           # The fixture of the step before, with one static counter: every game after a process's first draws pixel 0 in
           # another colour. The harness plays every script again, last first, so the judge refuses it whatever order it
           # draws.
@@ -228,10 +302,17 @@ jobs:
           assert new.count("liero_games") == 2 and "p[0] =" in new, "the fixture of the step before changed: change this one"
           open("leaky/src/liero.c", "w").write(new)
           PY
-          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b leaky --repetitions "$reps" \
-            --json leaky.json
-          code=$?
-          [ "$code" = 1 ] || { echo "::error::a program that leaves state for the next game was not refused (code $code)"; exit 1; }
-          python3 -B -c 'import json; reason = json.load(open("leaky.json"))["judge"].get("reason") or ""; print(reason); assert "a game leaves state for the next" in reason, "refused, but not by the replay of the harness"' \
-            || { echo "::error::the program that leaves state was refused, but not by the harness's replay"; exit 1; }
+          code=0
+          python3 -B protocol/tools/judge/judge.py --tooling floor --source-a floor --source-b leaky "${arguments[@]}" --json leaky.json || code=$?
+          if [ "$code" -ne 1 ]; then
+            echo "::error::a program that leaves state for the next game was not refused (code $code)"
+            exit 1
+          fi
+          python3 -B - <<'PY'
+          import json, sys
+          reason = json.load(open("leaky.json"))["judge"].get("reason") or ""
+          print(reason)
+          if "a game leaves state for the next" not in reason:
+              sys.exit("the program that leaves state was refused, but not by the harness's replay")
+          PY
           echo "the known failure was refused, as it must be"
