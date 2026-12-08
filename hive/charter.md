@@ -92,6 +92,14 @@ epoch and runs with emulated time), every frame the VGA draws written with the p
 was captured twice, the second time on one processor under load, and kept only when both were the same, byte for
 byte.
 
+What that machine charges, from the DOSBox 0.74-3 source the capture image is built from (`tools/capture/build-image.sh`;
+the capture patch leaves this file alone), read by the architect on 8 December 2026: `src/hardware/iohandler.cpp`,
+`IO_USEC_write_delay`, takes `CPU_CycleMax / (Bit32u)(1024/0.75)` cycles more for each write to a port, that is
+40000 / 1365 = 29 at `cycles=fixed 40000`, and none when fewer than three times that are left of the millisecond's
+cycles; `IO_USEC_read_delay` takes `CPU_CycleMax / 1024` (39) for each read, on the same condition. A bee brought the
+write's 29 from its own memory in liero-0018; this is where it can be checked. A source can be wrong, or a statement
+drawn from it say more or less than the source: the frames decide.
+
 - **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
   LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
   that prelude is the same in every script, so the program starts where step 1 starts.
@@ -310,6 +318,14 @@ too, caught at another point of the write: a rule fitted to clock-idle-9 alone w
 
 - **the palette caught as it goes black** (`liero-0018`): when, within a step, the original writes the black palette,
   so that the frame shows it half written where it does; `clocks_menu` 0.9.
+
+liero-0018 was accepted the same night: the level's work in whole instructions per event, the black palette written
+one colour at a time (a pass of 67 instructions, four of them port writes at DOSBox's price above), and the first
+black frame showing the colours not yet written as the first screen's. `BLACK_AFTER` is fixed by clock-idle-9's frame
+alone. Every public step is right again; the tip misses `held_1`'s 496 alone. At the private witness the tip draws such
+a frame too, but with its count of colours written a little off: that count follows the level's work to a few dozen
+instructions, which no public frame but clock-idle-9's tells. That witness stays private: a task on that one frame would rest on
+less than the frames can check, and rung 6 holds what is left.
 
 Rung 6 (moving,
 jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
