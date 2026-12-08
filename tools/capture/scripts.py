@@ -18,6 +18,11 @@ def taps(first, every, count, key, held=3):
 KEYS_PLAN = [(100, 4, "DOWN"), (180, 4, "DOWN"), (260, 4, "UP"), (340, 4, "F"), (420, 4, "R"), (500, 4, "UP")]
 GAME_PLAN = ([(220, 4, "ENTER")] + taps(300, 15, 6, "F") + [(395, 3, "LCTRL")] + taps(305, 15, 6, "DOWN")
              + [(400, 3, "RCTRL")])
+# Rung 6 (8 December 2026): the game's start as above, then from step 600 (at some clocks a worm is still coming down)
+# each player walks both ways, jumps standing and while walking, and taps a direction for a step or two.
+MOVE_PLAN = (GAME_PLAN + [(600, 60, "G"), (620, 50, "LEFT"), (700, 3, "LALT"), (730, 3, "RSHIFT"), (780, 40, "D"),
+                          (790, 3, "LALT"), (840, 60, "RIGHT"), (860, 3, "RSHIFT")]
+             + taps(920, 10, 4, "G", held=1) + taps(925, 10, 4, "LEFT", held=2))
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -74,6 +79,13 @@ PLANS = {
     # every program so far skips; it stayed wrong when liero-0016 set the menu's first picture to what the twenty-six
     # public scripts allow. Published then, and replaced by a fresh private one.
     "clock-idle-9": (922222229, 300, []),
+    # Rung 6 (8 December 2026): moving and jumping, at four clocks drawn in 1998-1999, in this order, by
+    # random.Random("lierobee public move clocks, 8 December 2026").randint(883612800, 946684799). Each level puts the
+    # worms on other ground. Their frames are public; held-1 stays held out.
+    "clock-move-1": (930834427, 1000, MOVE_PLAN),
+    "clock-move-2": (937026418, 1000, MOVE_PLAN),
+    "clock-move-3": (942901214, 1000, MOVE_PLAN),
+    "clock-move-4": (899646547, 1000, MOVE_PLAN),
 }
 
 

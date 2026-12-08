@@ -46,10 +46,11 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the twenty-four clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the twenty-eight clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game and move 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11, 254-402 | « Select your weapons » at eleven clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 11, 403-700 | the game's first 298 steps at eleven clocks | |
+| `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402 | « Select your weapons » at fifteen clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at four more | |
+| `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -92,6 +93,14 @@ epoch and runs with emulated time), every frame the VGA draws written with the p
 was captured twice, the second time on one processor under load, and kept only when both were the same, byte for
 byte.
 
+What that machine charges, from the DOSBox 0.74-3 source the capture image is built from (`tools/capture/build-image.sh`;
+the capture patch leaves this file alone), read by the architect on 8 December 2026: `src/hardware/iohandler.cpp`,
+`IO_USEC_write_delay`, takes `CPU_CycleMax / (Bit32u)(1024/0.75)` cycles more for each write to a port, that is
+40000 / 1365 = 29 at `cycles=fixed 40000`, and none when fewer than three times that are left of the millisecond's
+cycles; `IO_USEC_read_delay` takes `CPU_CycleMax / 1024` (39) for each read, on the same condition. A bee brought the
+write's 29 from its own memory in liero-0018; this is where it can be checked. A source can be wrong, or a statement
+drawn from it say more or less than the source: the frames decide.
+
 - **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
   LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
   that prelude is the same in every script, so the program starts where step 1 starts.
@@ -123,6 +132,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-game-10` | 700 | 912340675, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-game-11` | 700 | 914610490, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-idle-9` | 300 | 922222229, a former private clock (not drawn) | menu-idle's (no key) | public |
+| `clock-move-1` to `4` | 1,000 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 both players walk and jump | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -149,6 +159,11 @@ right. At one private idle clock it still missed one step, as the tips before it
 that step the original's palette is half made black: it writes the palette from colour 0 up, and the frame catches the
 write at colour 213. No public clock shows such a step, and no rule drawn on whole steps can. So that clock was published
 as `clock-idle-9`, and a fresh private clock took its place.
+On 8 December 2026 rung 6 got its public scripts: `clock-move-1` to `4`, four clocks drawn from a written seed, each
+playing game-start's keys and then, from step 600, both players walking both ways, jumping standing and while walking,
+and tapping a direction for a step or two. Each level puts the worms on other ground. held-1 stays held out and plays
+other keys at other steps, so a program fitted to the move clocks' key plan shows there; the maintainers keep private
+clocks with the move clocks' plan as well.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -300,11 +315,30 @@ bounce now read from LIERO.EXE (0x725f) in place of the fitted rule. Every game 
 `held_1` 496. What stays fitted to the clocks: the worm's fall, the level's start (0.368), and where LIERO.EXE is loaded,
 for the rows above the level. Left: liero-0016, the menu's first picture.
 
-Rung 6 (moving,
-jumping, one weapon at a time) needs public scripts first, since held-1 is held out. The architect writes them
-(`tools/capture/scripts.py`, captured twice) and adds their scenes to the judge: the judge takes them from the branch
-`hive`, its files first and the settings after. Since the hive at bd3e167 (main 2ad7c6b) each deal is judged by the
-judge version it was dealt under, so they can land while a task is dealt.
+liero-0016 was accepted the same day, the first verdict under a recorded judge version: one constant, the first
+picture's time (`PICTURE_AFTER` 3.431), set within the 0.016 of a step the twenty-six public scripts allow. Every public
+step is right; the tip misses `held_1`'s 496 alone (main 578238c). At one of the maintainers' private idle clocks it
+still missed one step: there the original's palette is half made black, caught by the frame partway through its write,
+a step no public clock showed. That clock was published as `clock-idle-9`, and with it the tip misses 497 steps:
+`clocks_menu` 1 (clock-idle-9's step 65) and `held_1` 496. The fresh private clock drawn in its place shows such a step
+too, caught at another point of the write: a rule fitted to clock-idle-9 alone will show there. Planned:
+
+- **the palette caught as it goes black** (`liero-0018`): when, within a step, the original writes the black palette,
+  so that the frame shows it half written where it does; `clocks_menu` 0.9.
+
+liero-0018 was accepted the same night: the level's work in whole instructions per event, the black palette written
+one colour at a time (a pass of 67 instructions, four of them port writes at DOSBox's price above), and the first
+black frame showing the colours not yet written as the first screen's. `BLACK_AFTER` is fixed by clock-idle-9's frame
+alone. Every public step is right again; the tip misses `held_1`'s 496 alone. At the private witness the tip draws such
+a frame too, but with its count of colours written a little off: that count follows the level's work to a few dozen
+instructions, which no public frame but clock-idle-9's tells. That witness stays private: a task on that one frame would rest on
+less than the frames can check, and rung 6 holds what is left.
+
+Rung 6 (moving, jumping, one weapon at a time) needed public scripts first, since held-1 is held out. The move clocks
+above are the first (8 December 2026), in a scene of their own, `clocks_moves` (steps 600 to 1,000), their earlier steps
+in the clock scenes. With them the tip (liero-0018) misses 2,096 steps: `clocks_moves` 1,578 of 1,604, from the first
+steps a worm moves; `clocks_game` 22, clock-move-2's 578 to 599, where with no key yet one pixel of the map (its right
+column, row 180) takes colour 163 and stays so; and `held_1` 496. Weapons need scripts of their own, later.
 
 ## Exploration
 
