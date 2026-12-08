@@ -46,6 +46,13 @@ SCENES = {
     "clock-move-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
     "clock-move-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
     "clock-move-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
+    # Rung 7 (8 December 2026): four arms clocks, the menu and the weapon screen in the same scenes until step 300, where
+    # the players first press a key there; then their own: the weapon screen (Randomize, a weapon changed, DONE!) to step
+    # 512, and the game from step 513.
+    "clock-arms-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
+    "clock-arms-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
+    "clock-arms-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
+    "clock-arms-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
 }
 
 reference, results = sys.argv[1:3]
