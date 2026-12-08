@@ -40,6 +40,12 @@ SCENES = {
     "clock-game-9": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-10": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
     "clock-game-11": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game")),
+    # Rung 6 (8 December 2026): four move clocks, the game's start in the same scenes, then from step 600, where the
+    # players first press a key in the game, their own: what walking and jumping show.
+    "clock-move-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
+    "clock-move-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
+    "clock-move-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
+    "clock-move-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_moves")),
 }
 
 reference, results = sys.argv[1:3]
