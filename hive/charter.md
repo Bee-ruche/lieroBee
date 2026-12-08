@@ -368,6 +368,17 @@ pressed there, to 512; and `clocks_arms_game`, the game from 513. With them the 
   clock-idle-9's step 65 shows caught at colour 213, so two public frames now show it;
 - `held_1` 496: its steps 327 to 457, the weapon screen after it presses Randomize, and 636 to 1,000.
 
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **the weapon screen** (`liero-0021`): Randomize, left and right on a weapon, the cursor down to DONE!;
+  `clocks_arms` 0.9;
+- **the game after it** (`liero-0022`, after liero-0021): what the weapon screen leaves of `clocks_arms_game`, 0.8 of
+  it at its cut;
+- **the palette at a second clock** (`liero-0023`, after liero-0022): clock-arms-1's step 60, `clocks_menu` 0.9, with
+  clock-idle-9's step 65 kept. liero-0018's witness, a private clock caught at a third colour, stays private.
+
+Firing, one weapon at a time, comes after them: its scripts will choose the weapon with these keys.
+
 ## Exploration
 
 Most of what a rung needs is unknown at the cut: where LIERO.EXE keeps its tables, how LIERO.CHR packs its sprites,
