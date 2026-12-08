@@ -50,7 +50,7 @@ scene gives without its subject:
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402 | « Select your weapons » at fifteen clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at four more | |
-| `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | |
+| `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -339,6 +339,12 @@ above are the first (8 December 2026), in a scene of their own, `clocks_moves` (
 in the clock scenes. With them the tip (liero-0018) misses 2,096 steps: `clocks_moves` 1,578 of 1,604, from the first
 steps a worm moves; `clocks_game` 22, clock-move-2's 578 to 599, where with no key yet one pixel of the map (its right
 column, row 180) takes colour 163 and stays so; and `held_1` 496. Weapons need scripts of their own, later.
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **walking** (`liero-0019`): a worm moving while its player holds a direction, and the view following it; up to the
+  first jump about a quarter of `clocks_moves`, so its goal is 0.15;
+- **jumping** (`liero-0020`, after liero-0019): standing, while walking, and a direction tapped for a step or two;
+  `clocks_moves` 0.8 of what is left at its cut.
 
 ## Exploration
 
