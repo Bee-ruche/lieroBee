@@ -112,7 +112,12 @@
    "sure_frames_missed_clocks_game",
    "worse_frames_missed_clocks_game",
    "value_frames_missed_clocks_game",
-   "base_frames_missed_clocks_game"
+   "base_frames_missed_clocks_game",
+   "gain_frames_missed_clocks_moves",
+   "sure_frames_missed_clocks_moves",
+   "worse_frames_missed_clocks_moves",
+   "value_frames_missed_clocks_moves",
+   "base_frames_missed_clocks_moves"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -133,7 +138,8 @@
    "gain_frames_missed_clocks_menu": 0.001,
    "gain_frames_missed_clocks_cursor": 0.34,
    "gain_frames_missed_clocks_weapons": 0.1,
-   "gain_frames_missed_clocks_game": 0.001
+   "gain_frames_missed_clocks_game": 0.001,
+   "gain_frames_missed_clocks_moves": 0.02
   }
  }
 }
