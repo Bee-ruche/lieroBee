@@ -46,11 +46,13 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the twenty-eight clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game and move 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the thirty-two clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move and arms 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402 | « Select your weapons » at fifteen clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at fifteen clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at four more | |
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
+| `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | |
+| `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -133,6 +135,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-game-11` | 700 | 914610490, a former private clock (not drawn) | game-start's keys, to step 700 | public |
 | `clock-idle-9` | 300 | 922222229, a former private clock (not drawn) | menu-idle's (no key) | public |
 | `clock-move-1` to `4` | 1,000 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 both players walk and jump | public |
+| `clock-arms-1` to `4` | 1,000 each | drawn at random in 1998-1999 | NEW GAME; on the weapon screen Randomize, weapons changed, DONE!; the game with no key | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -164,6 +167,11 @@ playing game-start's keys and then, from step 600, both players walking both way
 and tapping a direction for a step or two. Each level puts the worms on other ground. held-1 stays held out and plays
 other keys at other steps, so a program fitted to the move clocks' key plan shows there; the maintainers keep private
 clocks with the move clocks' plan as well.
+The same day rung 7 got its public scripts: `clock-arms-1` to `4`, four more clocks drawn from a written seed. Each
+plays NEW GAME as game-start does, then on the weapon screen each player picks Randomize (player 1 twice), changes
+weapons with left and right, goes down to DONE! and presses fire, and the game then runs with no key. The weapon lists
+are random at each clock, so this is how a later script can choose the weapon it fires. held-1 presses Randomize too,
+at other steps; the maintainers keep private clocks with the arms clocks' plan.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -214,6 +222,10 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
 5. **The first game frames without a key** (`liero-0005`): the map, the viewports, the worms, the status bar.
 6. **Moving, jumping, then one weapon at a time**: held-1's worms move and jump; weapons need scripts of their own,
    written by the architect (`tools/capture/scripts.py`, captured twice) when the rungs before them are done.
+7. **Choosing weapons** (added 8 December 2026, once moving and jumping were done): the weapon screen's own keys
+   (Randomize, left and right on a weapon) and the game after them, at the arms clocks. Firing, the last part of rung
+   6, waits for it: the lists are random at each clock, so a script fires the weapon it means to only through these
+   keys.
 
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
@@ -345,6 +357,16 @@ Planned, one after the other, so that no two open tasks change `src/` together:
   first jump about a quarter of `clocks_moves`, so its goal is 0.15;
 - **jumping** (`liero-0020`, after liero-0019): standing, while walking, and a direction tapped for a step or two;
   `clocks_moves` 0.8 of what is left at its cut.
+
+Both were accepted the same day, and with liero-0020 every public step was right again. Rung 7 then got the arms
+clocks above, in two scenes of their own: `clocks_arms`, the weapon screen from step 300, where the first key is
+pressed there, to 512; and `clocks_arms_game`, the game from 513. With them the tip (liero-0020) misses 3,032 steps:
+- `clocks_arms` 840 of 852: at each clock every step from 303, the first after the first Randomize;
+- `clocks_arms_game` 1,695 of 1,952: at clock-arms-2 the steps from 662; at the other three, 452 of their 488 steps,
+  from 514;
+- `clocks_menu` 1: clock-arms-1's step 60, the palette half made black, caught at colour 33. It is the write
+  clock-idle-9's step 65 shows caught at colour 213, so two public frames now show it;
+- `held_1` 496: its steps 327 to 457, the weapon screen after it presses Randomize, and 636 to 1,000.
 
 ## Exploration
 
