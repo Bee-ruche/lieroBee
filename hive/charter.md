@@ -50,7 +50,7 @@ scene gives without its subject:
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402 | « Select your weapons » at fifteen clocks (nine or ten black steps first) | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at four more | |
-| `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | |
+| `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
