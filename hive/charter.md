@@ -103,6 +103,18 @@ cycles; `IO_USEC_read_delay` takes `CPU_CycleMax / 1024` (39) for each read, on 
 write's 29 from its own memory in liero-0018; this is where it can be checked. A source can be wrong, or a statement
 drawn from it say more or less than the source: the frames decide.
 
+When a key reaches the program, from the same source, read by the architect on 8 December 2026 for liero-0021, whose
+bee brought these figures from its own memory too. `src/hardware/keyboard.cpp`: `KEYDELAY` is 0.300 ms;
+`KEYBOARD_AddBuffer` hands a byte given to the keyboard controller over that long after it is given, and `read_p60` the
+next byte that long after the last is read, so the second byte of a key of the extended block (0xE0, then its code)
+comes 0.3 ms after the first is read. The capture patch gives a frame's bytes in `VGA_VerticalTimer`, as the frame
+starts (`tools/capture/dosbox-lierobee.patch`). `src/ints/int10_modes.cpp`: mode 0x13 is 100 characters by 449 lines,
+400 shown, its vertical retrace from line 400 + 12 = 412; `src/hardware/vga_draw.cpp` adds 5 to the horizontal total
+register, divides 25,175,000 Hz by 8 for characters 8 dots wide and times the retrace from the frame's start;
+`src/hardware/vga_misc.cpp`, `vga_read_p3da`, shows the retrace bit from then. So a frame is 449 lines of 800 dots
+(70.09 a second), and its retrace begins 37 lines before the next frame: 1.1758 ms, 47,031 cycles at 40000. What
+LIERO.EXE spends drawing the weapon lists is counted from LIERO.EXE alone.
+
 - **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
   LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
   that prelude is the same in every script, so the program starts where step 1 starts.
@@ -376,6 +388,14 @@ Planned, one after the other, so that no two open tasks change `src/` together:
   it at its cut;
 - **the palette at a second clock** (`liero-0023`, after liero-0022): clock-arms-1's step 60, `clocks_menu` 0.9, with
   clock-idle-9's step 65 kept. liero-0018's witness, a private clock caught at a third colour, stays private.
+
+liero-0021 was accepted on 8 December 2026 (hive 80c7bb5): `clocks_arms` 840 → 1 (clock-arms-4's step 377),
+`clocks_arms_game` 1,695 → 125, `held_1` 496 → 1. When a pass of the weapon screen sees a key now follows from the
+machine's timing above, against the instructions the screen spends before it reads the key. What it leaves of
+`clocks_arms_game` is at clock-arms-1 alone, from step 708. There the reference shows a few red pixels on the line player
+1's worm aims along, others at each step, which the tip does not draw; and from step 970 the tip drops a bonus the
+original does not. liero-0022's text was rewritten for that before its cut: the frames suggest a weapon's sight drawn at
+random, and the task settles it from LIERO.EXE.
 
 Firing, one weapon at a time, comes after them: its scripts will choose the weapon with these keys.
 
