@@ -339,6 +339,12 @@ above are the first (8 December 2026), in a scene of their own, `clocks_moves` (
 in the clock scenes. With them the tip (liero-0018) misses 2,096 steps: `clocks_moves` 1,578 of 1,604, from the first
 steps a worm moves; `clocks_game` 22, clock-move-2's 578 to 599, where with no key yet one pixel of the map (its right
 column, row 180) takes colour 163 and stays so; and `held_1` 496. Weapons need scripts of their own, later.
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **walking** (`liero-0019`): a worm moving while its player holds a direction, and the view following it; up to the
+  first jump about a quarter of `clocks_moves`, so its goal is 0.15;
+- **jumping** (`liero-0020`, after liero-0019): standing, while walking, and a direction tapped for a step or two;
+  `clocks_moves` 0.8 of what is left at its cut.
 
 ## Exploration
 
