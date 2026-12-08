@@ -23,6 +23,12 @@ GAME_PLAN = ([(220, 4, "ENTER")] + taps(300, 15, 6, "F") + [(395, 3, "LCTRL")] +
 MOVE_PLAN = (GAME_PLAN + [(600, 60, "G"), (620, 50, "LEFT"), (700, 3, "LALT"), (730, 3, "RSHIFT"), (780, 40, "D"),
                           (790, 3, "LALT"), (840, 60, "RIGHT"), (860, 3, "RSHIFT")]
              + taps(920, 10, 4, "G", held=1) + taps(925, 10, 4, "LEFT", held=2))
+# Rung 7 (8 December 2026): NEW GAME as above, then on the weapon screen each player picks Randomize (player 1 twice),
+# changes weapons (player 1 its first with right, then its second with left; player 2 its second with right), goes
+# down to DONE! and presses fire; then the game runs with no key.
+ARMS_PLAN = ([(220, 4, "ENTER"), (300, 3, "LCTRL"), (305, 3, "RCTRL"), (330, 3, "LCTRL"), (345, 3, "F")]
+             + taps(360, 15, 3, "G") + [(405, 3, "F")] + taps(420, 15, 2, "D") + taps(450, 15, 4, "F") + [(510, 3, "LCTRL")]
+             + taps(350, 15, 2, "DOWN") + taps(380, 15, 2, "RIGHT") + taps(410, 15, 4, "DOWN") + [(470, 3, "RCTRL")])
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -86,6 +92,13 @@ PLANS = {
     "clock-move-2": (937026418, 1000, MOVE_PLAN),
     "clock-move-3": (942901214, 1000, MOVE_PLAN),
     "clock-move-4": (899646547, 1000, MOVE_PLAN),
+    # Rung 7 (8 December 2026): the weapon screen, at four clocks drawn in 1998-1999, in this order, by
+    # random.Random("lierobee public arms clocks, 8 December 2026").randint(883612800, 946684799). Each draws other
+    # weapons. Their frames are public.
+    "clock-arms-1": (894846696, 1000, ARMS_PLAN),
+    "clock-arms-2": (908346374, 1000, ARMS_PLAN),
+    "clock-arms-3": (916941163, 1000, ARMS_PLAN),
+    "clock-arms-4": (907236452, 1000, ARMS_PLAN),
 }
 
 
