@@ -53,7 +53,7 @@ scene gives without its subject:
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
-| `clocks_uzi` | clock-uzi-1 to 4, 600-1000 | player 1 firing the UZI: one shot, three short bursts, fire held until the clip is out and reloading, at four clocks | |
+| `clocks_uzi` | clock-uzi-1 to 4, 600-1000 | player 1 firing the UZI: one shot, three short bursts, fire held until the clip is out and reloading, at four clocks | the 8 steps before the first shot shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
