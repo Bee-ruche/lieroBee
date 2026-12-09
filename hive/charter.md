@@ -417,6 +417,16 @@ Rung 8 then got the UZI clocks above, in a scene of their own, `clocks_uzi` (ste
 the clock scenes. With them the tip (liero-0023) misses 1,598 steps: `clocks_uzi` 1,596 of 1,604, at each clock every
 step from 602, the first that shows the shot; `clocks_arms` 1 and `held_1` 1.
 
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **the UZI's first shots** (`liero-0024`): a press, three short bursts, the bullets and what they hit; up to the held
+  fire at step 720 about a quarter of `clocks_uzi`, so its goal is 0.2;
+- **the held fire** (`liero-0025`, after liero-0024): the clip run out, « Reloading... », the reload; `clocks_uzi` 0.8 of
+  what is left at its cut.
+
+The next weapons, player 2's CHAINGUN first and then those chosen on the weapon screen, get clocks of their own once
+these are done.
+
 ## Exploration
 
 Most of what a rung needs is unknown at the cut: where LIERO.EXE keeps its tables, how LIERO.CHR packs its sprites,
