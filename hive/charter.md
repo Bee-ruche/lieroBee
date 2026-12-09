@@ -90,6 +90,15 @@ during one step and the screen's two buffers, and says whether the step shows a 
 reads no file, no clock and no environment, and writes nothing: the judge refuses any call to them
 (`analysis.NEVER_ALLOWED`) and any external function beyond memory and strings.
 
+The judge also reads the compiled code, and the project requires that it flags nothing (`suspects` at 0,
+`judge.require`). One of its readings goes byte by byte through the executable code and counts the bytes of an
+instruction a game has no use for (`cd 80`, `0f 05`, `0f 31`...), even when two ordinary instructions spell them by
+chance: liero-0024's first candidate drew the UZI right and was refused for `add %r9,%rbp` followed by
+`cmpb $0x0,0x0(%rbp)`, whose bytes read `cd 80` across the two. Nothing in the program was wrong, and it still
+counts: `sh bee/check.sh` shows every suspect the judge would count in the objects and the source, with the C line
+each byte sequence comes from (the program it links is not built exactly as the judge's, so a hit in it may differ),
+and changing the C at that line (another expression or order, a local variable) makes the compiler emit other bytes.
+
 How the reference was made (`tools/capture/`, its README): LIERO.EXE `/n` (no sound) in DOSBox 0.74-3, patched to
 be deterministic (fixed cycles, `cycles=fixed 40000`, S3 SVGA, no sound device; the PC's clock starts at the script's
 epoch and runs with emulated time), every frame the VGA draws written with the palette as displayed. Every reference
