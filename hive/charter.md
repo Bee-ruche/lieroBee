@@ -426,12 +426,12 @@ Rung 8 then got the UZI clocks above, in a scene of their own, `clocks_uzi` (ste
 the clock scenes. With them the tip (liero-0023) misses 1,598 steps: `clocks_uzi` 1,596 of 1,604, at each clock every
 step from 602, the first that shows the shot; `clocks_arms` 1 and `held_1` 1.
 
-Planned, one after the other, so that no two open tasks change `src/` together:
-
-- **the UZI's first shots** (`liero-0024`): a press, three short bursts, the bullets and what they hit; up to the held
-  fire at step 720 about a quarter of `clocks_uzi`, so its goal is 0.2;
-- **the held fire** (`liero-0025`, after liero-0024): the clip run out, « Reloading... », the reload; `clocks_uzi` 0.8 of
-  what is left at its cut.
+liero-0024, the UZI's first shots, was planned for about a quarter of `clocks_uzi` (a goal of 0.2), with the held
+fire, the clip run out and the reload left to a second task, liero-0025. Its first candidate was refused for a byte
+sequence the compiler made by chance (above, "The contract"); the second was accepted on 9 December 2026 (hive
+691533e): `clocks_uzi` 1,596 → 0, the held fire and the reload included, every figure read from LIERO.EXE. liero-0025
+was then dropped from the backlog before its cut: the tip had nothing left of `clocks_uzi` for it to gain. The tip
+misses 2 steps, clock-arms-4's step 377 and one of `held_1`.
 
 The next weapons, player 2's CHAINGUN first and then those chosen on the weapon screen, get clocks of their own once
 these are done.
