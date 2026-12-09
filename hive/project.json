@@ -132,7 +132,12 @@
    "sure_frames_missed_clocks_uzi",
    "worse_frames_missed_clocks_uzi",
    "value_frames_missed_clocks_uzi",
-   "base_frames_missed_clocks_uzi"
+   "base_frames_missed_clocks_uzi",
+   "gain_frames_missed_clocks_chaingun",
+   "sure_frames_missed_clocks_chaingun",
+   "worse_frames_missed_clocks_chaingun",
+   "value_frames_missed_clocks_chaingun",
+   "base_frames_missed_clocks_chaingun"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
