@@ -118,6 +118,10 @@ PLANS = {
     "clock-chaingun-2": (941122589, 1100, CHAINGUN_PLAN),
     "clock-chaingun-3": (922615530, 1100, CHAINGUN_PLAN),
     "clock-chaingun-4": (909524594, 1100, CHAINGUN_PLAN),
+    # A fifth (9 December 2026), not drawn: a private clock where « Select your weapons » comes one step later than the
+    # original's, its fade and its grey colours one step behind until the game, while all twenty-three public clocks
+    # with that screen drew it right; published then.
+    "clock-chaingun-5": (923405226, 1100, CHAINGUN_PLAN),
 }
 
 

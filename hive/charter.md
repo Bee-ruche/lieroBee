@@ -46,15 +46,15 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the forty clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi and chaingun 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the forty-one clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi and chaingun 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4 and clock-chaingun-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at twenty-three clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4 and clock-chaingun-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at twelve more | |
+| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4 and clock-chaingun-1 to 5, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at twenty-four clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4 and clock-chaingun-1 to 5, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at thirteen more | |
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
 | `clocks_uzi` | clock-uzi-1 to 4, 600-1000 | player 1 firing the UZI: one shot, three short bursts, fire held until the clip is out and reloading, at four clocks | the 8 steps before the first shot shows: a goal on it asks at least 0.02 (`cutter.floors`) |
-| `clocks_chaingun` | clock-chaingun-1 to 4, 600-1100 | player 2 firing the CHAINGUN: one shot, three short bursts, fire held until the clip is out, then reloading, at four clocks | |
+| `clocks_chaingun` | clock-chaingun-1 to 5, 600-1100 | player 2 firing the CHAINGUN: one shot, three short bursts, fire held until the clip is out, then reloading, at five clocks | |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -161,6 +161,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-arms-1` to `4` | 1,000 each | drawn at random in 1998-1999 | NEW GAME; on the weapon screen Randomize, weapons changed, DONE!; the game with no key | public |
 | `clock-uzi-1` to `4` | 1,000 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 1 fires the UZI | public |
 | `clock-chaingun-1` to `4` | 1,100 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 2 fires the CHAINGUN | public |
+| `clock-chaingun-5` | 1,100 | 923405226, a former private clock (not drawn) | the same as clock-chaingun-1 to `4` | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -206,6 +207,12 @@ weapon; the maintainers keep private clocks with the UZI clocks' plan.
 The same day `clock-chaingun-1` to `4` followed, for the second weapon: game-start's keys again, then from step 600
 player 2 fires its first weapon, the CHAINGUN, one shot, three short bursts, then fire held for 200 steps, through the
 clip and into its long reload; 1,100 steps. The maintainers keep private clocks with that plan too.
+liero-0025 then drew the palette caught as it goes black at the three public clocks that show it, and every public step
+but two right. At one private clock with the CHAINGUN clocks' plan, « Select your weapons » still came a step late, as it
+had at every tip since that clock was drawn: the palette goes black on the original's step, but the screen's picture
+comes one step after the original's, and its fade-in and its grey colours (168 to 174) stay a step behind until both
+players' DONE!. No public clock shows it. So that clock was published as `clock-chaingun-5`; the maintainers keep other
+private clocks.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
