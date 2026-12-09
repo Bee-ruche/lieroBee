@@ -452,9 +452,16 @@ reference catches LIERO.EXE writing the palette black at colour 4 (colours 0 to 
 screen's), and the tip one colour off: a third frame of the timing liero-0018 and liero-0023 settled at two (above).
 The tip misses 3 steps: that one (`clocks_menu`), clock-arms-4's step 377 and one of `held_1`.
 
-Planned: **the palette caught as it goes black, at a third clock** (`liero-0025`): clock-chaingun-2's step 52,
-`clocks_menu` 1 → 0, keeping clock-idle-9's step 65 and clock-arms-1's step 60. The weapons chosen on the weapon
-screen come next, with clocks of their own.
+liero-0025, the palette caught as it goes black at a third clock, was accepted the same day (hive a9ba478):
+`clocks_menu` 1 → 0, clock-idle-9's step 65 and clock-arms-1's step 60 kept, with the timer's interrupts counted in the
+level's time. The tip misses 2 steps, clock-arms-4's step 377 and one of `held_1`.
+
+`clock-chaingun-5` was then published (above) and measured at the tip: it misses 137 of its steps, 265 to 401, all in
+`clocks_weapons`; nothing else moved.
+
+Planned: **« Select your weapons » at its time at a fifth CHAINGUN clock** (`liero-0026`): `clocks_weapons` 137 → 0,
+keeping the twenty-three other clocks with that screen. The weapons chosen on the weapon screen come next, with clocks
+of their own.
 
 ## Exploration
 
