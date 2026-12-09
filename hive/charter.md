@@ -46,10 +46,10 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the forty-five clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun and change 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the forty-nine clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change and cycle 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5 and clock-change-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at twenty-eight clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5 and clock-change-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at seventeen more | |
+| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 4 and clock-cycle-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at thirty-two clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 4 and clock-cycle-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at twenty-one more | |
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
@@ -58,6 +58,7 @@ scene gives without its subject:
 | `clocks_change` | clock-change-1 to 4, 600-639 and 860-999 | player 1 changing weapon in the game, the change key held: from the UZI to the RIFLE, then a change refused while the RIFLE reloads, then through the UZI to the SHOTGUN, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_uzi` |
 | `clocks_rifle` | clock-change-1 to 4, 640-859 | player 1 firing the RIFLE: two shots, fire held through its clip into its reload, at four clocks | the same floor, 0.02 |
 | `clocks_shotgun` | clock-change-1 to 4, 1000-1200 | player 1 firing the SHOTGUN: two shots, then fire held for 80 steps, at four clocks | the same floor, 0.02 |
+| `clocks_cycle` | clock-cycle-1 to 4, 600-1160 | from step 660 player 1 going round its five weapons both ways, the UZI fired, a change while it loads, right held under the change key, a change with left already down; no RIFLE or SHOTGUN shot, at four clocks | the same floor, 0.02 |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -166,6 +167,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-chaingun-1` to `4` | 1,100 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 2 fires the CHAINGUN | public |
 | `clock-chaingun-5` | 1,100 | 923405226, a former private clock (not drawn) | the same as clock-chaingun-1 to `4` | public |
 | `clock-change-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 1 changes to the RIFLE and fires it, then to the SHOTGUN and fires it | public |
+| `clock-cycle-1` to `4` | 1,160 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 goes round its weapons both ways and fires the UZI, never the RIFLE or the SHOTGUN | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -225,6 +227,14 @@ steps, through the clip into the reload; at step 860 it holds the change key and
 reloads, which the original refuses (the RIFLE's name stays above the worm); at 940, reloaded, it does the same again,
 through the UZI to the SHOTGUN, its fifth, then fires two shots and holds fire for 80 steps; 1,200 steps. While the
 change key is held the worm's weapon is named above it. The maintainers keep private clocks with that plan too.
+Later the same day rung 9 got four more public scripts, `clock-cycle-1` to `4`, drawn from a written seed, 1,160 steps
+each, for what the change clocks cannot show apart from a RIFLE shot. From step 660 (at some clocks the worm comes into
+the level only by step 615) player 1 holds the change key and taps right four times, through its five weapons, each
+named, and once more, from the SHOTGUN round to the UZI; fires three UZI shots; leaves the UZI for the SHOTGUN and
+comes back to it; empties the UZI and tries to change while it loads; once loaded, holds right for 60 steps under the
+change key, which the original takes as one change; last, walking left, presses the change key with left already down
+(on the probes that shaped the plan the original changed the weapon then at one clock and not at another; at these four
+it does not). Neither the RIFLE nor the SHOTGUN is fired. The maintainers keep private clocks with that plan too.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -483,14 +493,26 @@ With the change clocks (above), measured at main 8d259e2 with `sh bee/check.sh`,
 from 601 or 602, where the reference first names the weapon above the worm: `clocks_change` 690 of 720 steps,
 `clocks_rifle` 878 of 880, `clocks_shotgun` 804 of 804; nothing else moved.
 
+liero-0027, changing weapon in the game, was accepted the same day (hive 3a5a239): five weapons a worm, each with its
+own shots, delay and loading, the change key with left and right, a direction taken once, no change while the weapon
+held loads, and the weapon named above the worm in LIERO.CHR's small letters. `clocks_change` 690 → 560,
+`clocks_rifle` 878 → 869. Every step of the change clocks before the RIFLE's first shot shows (step 642 or 643) is now
+right, and every step after it is missed: the 560 left in `clocks_change` are its steps 860 to 999, the change refused
+while the RIFLE loads and the change left past the first weapon, hidden behind the RIFLE.
+
+With the cycle clocks (above), measured at main 9988768 with `sh bee/check.sh`, the tip draws `clock-cycle-2` to `4`
+right at every step. At `clock-cycle-1` it misses 322: 613 to 634 and 639 to 652, as player 1's worm comes into the
+level where a bonus lies, before any key of the cycle, and every step from 875, while player 1 fires the UZI and the
+reference shows an explosion. `clocks_cycle` 322 of 2,244; nothing else moved.
+
 Planned, one after the other, so that no two open tasks change `src/` together:
 
-- **Changing weapon in the game** (`liero-0027`): the weapon named above the worm while the change key is held, left
-  and right stepping through its five weapons, the weapon held then the one fired; a goal of 0.15 of `clocks_change`,
-  which its steps 600 to 639 give (130 of the 690 missed), the steps from 860 resting on the RIFLE's shots.
-- **The RIFLE fired** (`liero-0028`): its shots, its clip and its reload, and the change refused while it reloads;
-  0.5 of `clocks_rifle`, measured again once liero-0027 lands.
-- **The SHOTGUN fired** (`liero-0029`): its shots and what they hit; 0.5 of `clocks_shotgun`, measured again then.
+- **The RIFLE fired** (`liero-0028`): its shots and its reload, and with them the change refused while it reloads and
+  the change left past the first weapon; 0.5 of `clocks_rifle` (869 missed).
+- **The SHOTGUN fired** (`liero-0029`): its shots and what they hit; 0.5 of `clocks_shotgun`, measured again once
+  liero-0028 lands.
+- **A worm coming in on a bonus** (`liero-0030`): what the original does at `clock-cycle-1` as player 1's worm comes
+  into the level where a bonus lies; 0.1 of `clocks_cycle`, which its steps 613 to 652 give (36 of the 322 missed).
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 

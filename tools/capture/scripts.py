@@ -46,6 +46,17 @@ CHAINGUN_PLAN = (GAME_PLAN + [(600, 1, "RCTRL")] + taps(640, 20, 3, "RCTRL", hel
 CHANGE_PLAN = (GAME_PLAN + [(600, 20, "LSHIFT"), (605, 2, "G"), (640, 1, "LCTRL"), (700, 1, "LCTRL"), (760, 60, "LCTRL"),
                           (860, 25, "LSHIFT"), (865, 2, "D"), (875, 2, "D"), (940, 25, "LSHIFT"), (945, 2, "D"),
                           (955, 2, "D"), (1000, 1, "LCTRL"), (1040, 1, "LCTRL"), (1080, 80, "LCTRL")])
+# Rung 9, the changes CHANGE_PLAN does not show apart from a RIFLE shot (9 December 2026, late). From step 660 (at some
+# clocks the worm is not in the level before 615) player 1 steps right through its five weapons, each named, and once
+# more round from the SHOTGUN to the UZI; fires three UZI shots, leaves the UZI and comes back to it; empties the UZI
+# and tries to change while it loads; then, loaded, holds right for 60 steps under the change key (one change, to the
+# RIFLE, on a probe); last, from step 1135, walks left and presses the change key with left already down, which on the
+# probes changed the weapon at one clock and not at another (nothing is fired after it). No RIFLE or SHOTGUN shot,
+# to step 1160.
+CYCLE_PLAN = (GAME_PLAN + [(660, 30, "LSHIFT")] + taps(665, 7, 4, "G", held=2) + [(700, 15, "LSHIFT"), (705, 2, "G"),
+                          (720, 5, "LCTRL"), (740, 15, "LSHIFT"), (745, 2, "D"), (760, 15, "LSHIFT"), (765, 2, "G"),
+                          (860, 40, "LCTRL"), (910, 20, "LSHIFT"), (915, 2, "G"), (1060, 70, "LSHIFT"), (1065, 60, "G"),
+                          (1135, 25, "D"), (1145, 15, "LSHIFT")])
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -135,6 +146,11 @@ PLANS = {
     "clock-change-2": (926727136, 1200, CHANGE_PLAN),
     "clock-change-3": (896904893, 1200, CHANGE_PLAN),
     "clock-change-4": (944246344, 1200, CHANGE_PLAN),
+    # random.Random("lierobee public cycle clocks, 9 December 2026").randint(883612800, 946684799), four draws.
+    "clock-cycle-1": (938032360, 1160, CYCLE_PLAN),
+    "clock-cycle-2": (941183138, 1160, CYCLE_PLAN),
+    "clock-cycle-3": (895493749, 1160, CYCLE_PLAN),
+    "clock-cycle-4": (936271594, 1160, CYCLE_PLAN),
 }
 
 
