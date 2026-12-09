@@ -59,6 +59,12 @@ SCENES = {
     "clock-uzi-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
     "clock-uzi-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
     "clock-uzi-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
+    # Rung 8, the second weapon (9 December 2026): four CHAINGUN clocks, game-start's keys to step 400 as above; from
+    # step 600 player 2 fires: its own scene.
+    "clock-chaingun-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
+    "clock-chaingun-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
+    "clock-chaingun-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
+    "clock-chaingun-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
 }
 
 reference, results = sys.argv[1:3]
