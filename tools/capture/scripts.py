@@ -34,6 +34,10 @@ ARMS_PLAN = ([(220, 4, "ENTER"), (300, 3, "LCTRL"), (305, 3, "RCTRL"), (330, 3, 
 # game-start's, then from step 600 player 1 fires one shot, three short bursts, and holds fire for 80 steps; no other
 # key, to step 1000.
 UZI_PLAN = (GAME_PLAN + [(600, 1, "LCTRL")] + taps(640, 20, 3, "LCTRL", held=2) + [(720, 80, "LCTRL")])
+# Rung 8, the second weapon (9 December 2026): player 2's first weapon, the CHAINGUN (LIERO.DAT's list, the same at every
+# clock). The game's start as game-start's, then from step 600 player 2 fires one shot, three short bursts, and holds
+# fire (right Ctrl) for 200 steps, through its clip and its reload; no other key, to step 1100.
+CHAINGUN_PLAN = (GAME_PLAN + [(600, 1, "RCTRL")] + taps(640, 20, 3, "RCTRL", held=2) + [(720, 200, "RCTRL")])
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -109,6 +113,11 @@ PLANS = {
     "clock-uzi-2": (917399465, 1000, UZI_PLAN),
     "clock-uzi-3": (900878737, 1000, UZI_PLAN),
     "clock-uzi-4": (939730245, 1000, UZI_PLAN),
+    # random.Random("lierobee public fire clocks, CHAINGUN, 9 December 2026").randint(883612800, 946684799), four draws.
+    "clock-chaingun-1": (944081921, 1100, CHAINGUN_PLAN),
+    "clock-chaingun-2": (941122589, 1100, CHAINGUN_PLAN),
+    "clock-chaingun-3": (922615530, 1100, CHAINGUN_PLAN),
+    "clock-chaingun-4": (909524594, 1100, CHAINGUN_PLAN),
 }
 
 
