@@ -66,6 +66,17 @@ SCENES = {
     "clock-chaingun-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
     "clock-chaingun-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
     "clock-chaingun-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_chaingun")),
+    # Rung 9 (9 December 2026): four clocks changing weapon in the game, game-start's keys to step 400 as above. Player
+    # 1 changes to the RIFLE from step 600 (clocks_change), fires it from 640 (clocks_rifle), tries to change while it
+    # reloads, then changes to the SHOTGUN from 860 (clocks_change again) and fires that from 1000 (clocks_shotgun).
+    "clock-change-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
+                       (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
+    "clock-change-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
+                       (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
+    "clock-change-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
+                       (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
+    "clock-change-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
+                       (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
 }
 
 reference, results = sys.argv[1:3]
