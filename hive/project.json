@@ -152,7 +152,12 @@
    "sure_frames_missed_clocks_shotgun",
    "worse_frames_missed_clocks_shotgun",
    "value_frames_missed_clocks_shotgun",
-   "base_frames_missed_clocks_shotgun"
+   "base_frames_missed_clocks_shotgun",
+   "gain_frames_missed_clocks_cycle",
+   "sure_frames_missed_clocks_cycle",
+   "worse_frames_missed_clocks_cycle",
+   "value_frames_missed_clocks_cycle",
+   "base_frames_missed_clocks_cycle"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -180,7 +185,8 @@
    "gain_frames_missed_clocks_uzi": 0.02,
    "gain_frames_missed_clocks_change": 0.02,
    "gain_frames_missed_clocks_rifle": 0.02,
-   "gain_frames_missed_clocks_shotgun": 0.02
+   "gain_frames_missed_clocks_shotgun": 0.02,
+   "gain_frames_missed_clocks_cycle": 0.02
   }
  }
 }
