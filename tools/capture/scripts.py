@@ -38,6 +38,14 @@ UZI_PLAN = (GAME_PLAN + [(600, 1, "LCTRL")] + taps(640, 20, 3, "LCTRL", held=2) 
 # clock). The game's start as game-start's, then from step 600 player 2 fires one shot, three short bursts, and holds
 # fire (right Ctrl) for 200 steps, through its clip and its reload; no other key, to step 1100.
 CHAINGUN_PLAN = (GAME_PLAN + [(600, 1, "RCTRL")] + taps(640, 20, 3, "RCTRL", held=2) + [(720, 200, "RCTRL")])
+# Rung 9 (9 December 2026): changing weapon in the game, with the change key (left Shift) held and left or right tapped,
+# then firing the weapon changed to. The game's start as game-start's; from step 600 player 1 changes from the UZI to the
+# RIFLE (its second weapon in LIERO.DAT), fires two shots and holds fire for 60 steps, through its clip into its reload;
+# at 860 it tries to change while reloading, which LIERO.EXE refuses; at 940, reloaded, it changes left twice, through the
+# UZI to the SHOTGUN (its fifth), fires two shots and holds fire for 80 steps; no other key, to step 1200.
+CHANGE_PLAN = (GAME_PLAN + [(600, 20, "LSHIFT"), (605, 2, "G"), (640, 1, "LCTRL"), (700, 1, "LCTRL"), (760, 60, "LCTRL"),
+                          (860, 25, "LSHIFT"), (865, 2, "D"), (875, 2, "D"), (940, 25, "LSHIFT"), (945, 2, "D"),
+                          (955, 2, "D"), (1000, 1, "LCTRL"), (1040, 1, "LCTRL"), (1080, 80, "LCTRL")])
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -122,6 +130,11 @@ PLANS = {
     # original's, its fade and its grey colours one step behind until the game, while all twenty-three public clocks
     # with that screen drew it right; published then.
     "clock-chaingun-5": (923405226, 1100, CHAINGUN_PLAN),
+    # random.Random("lierobee public change clocks, 9 December 2026").randint(883612800, 946684799), four draws.
+    "clock-change-1": (896188796, 1200, CHANGE_PLAN),
+    "clock-change-2": (926727136, 1200, CHANGE_PLAN),
+    "clock-change-3": (896904893, 1200, CHANGE_PLAN),
+    "clock-change-4": (944246344, 1200, CHANGE_PLAN),
 }
 
 
