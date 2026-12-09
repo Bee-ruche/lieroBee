@@ -29,6 +29,11 @@ MOVE_PLAN = (GAME_PLAN + [(600, 60, "G"), (620, 50, "LEFT"), (700, 3, "LALT"), (
 ARMS_PLAN = ([(220, 4, "ENTER"), (300, 3, "LCTRL"), (305, 3, "RCTRL"), (330, 3, "LCTRL"), (345, 3, "F")]
              + taps(360, 15, 3, "G") + [(405, 3, "F")] + taps(420, 15, 2, "D") + taps(450, 15, 4, "F") + [(510, 3, "LCTRL")]
              + taps(350, 15, 2, "DOWN") + taps(380, 15, 2, "RIGHT") + taps(410, 15, 4, "DOWN") + [(470, 3, "RCTRL")])
+# Rung 8 (9 December 2026): firing, one weapon at a time, the first the UZI: player 1 holds it as the game begins, the
+# first weapon of its list in LIERO.DAT (the lists are the same at every clock until Randomize). The game's start as
+# game-start's, then from step 600 player 1 fires one shot, three short bursts, and holds fire for 80 steps; no other
+# key, to step 1000.
+UZI_PLAN = (GAME_PLAN + [(600, 1, "LCTRL")] + taps(640, 20, 3, "LCTRL", held=2) + [(720, 80, "LCTRL")])
 
 PLANS = {
     # Rung 1: the menu appears and idles (public).
@@ -99,6 +104,11 @@ PLANS = {
     "clock-arms-2": (908346374, 1000, ARMS_PLAN),
     "clock-arms-3": (916941163, 1000, ARMS_PLAN),
     "clock-arms-4": (907236452, 1000, ARMS_PLAN),
+    # random.Random("lierobee public fire clocks, 9 December 2026").randint(883612800, 946684799), four draws.
+    "clock-uzi-1": (924242944, 1000, UZI_PLAN),
+    "clock-uzi-2": (917399465, 1000, UZI_PLAN),
+    "clock-uzi-3": (900878737, 1000, UZI_PLAN),
+    "clock-uzi-4": (939730245, 1000, UZI_PLAN),
 }
 
 
