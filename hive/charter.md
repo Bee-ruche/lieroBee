@@ -46,13 +46,14 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the thirty-two clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move and arms 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the thirty-six clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms and uzi 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11 and clock-move-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at fifteen clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
-| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at four more | |
+| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4 and clock-uzi-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at nineteen clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4 and clock-uzi-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at eight more | |
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
-| `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | |
-| `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | |
+| `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
+| `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
+| `clocks_uzi` | clock-uzi-1 to 4, 600-1000 | player 1 firing the UZI: one shot, three short bursts, fire held until the clip is out and reloading, at four clocks | the 8 steps before the first shot shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -103,6 +104,18 @@ cycles; `IO_USEC_read_delay` takes `CPU_CycleMax / 1024` (39) for each read, on 
 write's 29 from its own memory in liero-0018; this is where it can be checked. A source can be wrong, or a statement
 drawn from it say more or less than the source: the frames decide.
 
+When a key reaches the program, from the same source, read by the architect on 8 December 2026 for liero-0021, whose
+bee brought these figures from its own memory too. `src/hardware/keyboard.cpp`: `KEYDELAY` is 0.300 ms;
+`KEYBOARD_AddBuffer` hands a byte given to the keyboard controller over that long after it is given, and `read_p60` the
+next byte that long after the last is read, so the second byte of a key of the extended block (0xE0, then its code)
+comes 0.3 ms after the first is read. The capture patch gives a frame's bytes in `VGA_VerticalTimer`, as the frame
+starts (`tools/capture/dosbox-lierobee.patch`). `src/ints/int10_modes.cpp`: mode 0x13 is 100 characters by 449 lines,
+400 shown, its vertical retrace from line 400 + 12 = 412; `src/hardware/vga_draw.cpp` adds 5 to the horizontal total
+register, divides 25,175,000 Hz by 8 for characters 8 dots wide and times the retrace from the frame's start;
+`src/hardware/vga_misc.cpp`, `vga_read_p3da`, shows the retrace bit from then. So a frame is 449 lines of 800 dots
+(70.09 a second), and its retrace begins 37 lines before the next frame: 1.1758 ms, 47,031 cycles at 40000. What
+LIERO.EXE spends drawing the weapon lists is counted from LIERO.EXE alone.
+
 - **A step is one frame of the VGA**, 70.09 per second (14.268 ms of emulated time). **Step 1** is the first frame
   LIERO.EXE draws in its 320x200 graphics mode, after its text screen (« Press any key... ») was dismissed by Space:
   that prelude is the same in every script, so the program starts where step 1 starts.
@@ -136,6 +149,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-idle-9` | 300 | 922222229, a former private clock (not drawn) | menu-idle's (no key) | public |
 | `clock-move-1` to `4` | 1,000 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 both players walk and jump | public |
 | `clock-arms-1` to `4` | 1,000 each | drawn at random in 1998-1999 | NEW GAME; on the weapon screen Randomize, weapons changed, DONE!; the game with no key | public |
+| `clock-uzi-1` to `4` | 1,000 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 1 fires the UZI | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -172,6 +186,12 @@ plays NEW GAME as game-start does, then on the weapon screen each player picks R
 weapons with left and right, goes down to DONE! and presses fire, and the game then runs with no key. The weapon lists
 are random at each clock, so this is how a later script can choose the weapon it fires. held-1 presses Randomize too,
 at other steps; the maintainers keep private clocks with the arms clocks' plan.
+On 9 December 2026 rung 8 got its public scripts: `clock-uzi-1` to `4`, four more clocks drawn from a written seed, for
+the first weapon fired. Each plays game-start's keys, so the game begins with the weapons the lists hold before any
+Randomize: those of LIERO.DAT, the same at every clock (player 1's first is the UZI, player 2's the CHAINGUN). From
+step 600 player 1 fires the UZI: one shot, three short bursts, then fire held for 80 steps, through the clip and its
+reload; no other key. The later weapons will be chosen on the weapon screen with the keys of rung 7. held-1 fires no
+weapon; the maintainers keep private clocks with the UZI clocks' plan.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -226,6 +246,9 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
    (Randomize, left and right on a weapon) and the game after them, at the arms clocks. Firing, the last part of rung
    6, waits for it: the lists are random at each clock, so a script fires the weapon it means to only through these
    keys.
+8. **Firing, one weapon at a time** (added 9 December 2026, once the weapon screen was done): a weapon's shots, what
+   they hit, its clip and its reload, one weapon a set of clocks. The first is the UZI, player 1's first weapon as the
+   game begins, at the UZI clocks.
 
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
@@ -367,6 +390,42 @@ pressed there, to 512; and `clocks_arms_game`, the game from 513. With them the 
 - `clocks_menu` 1: clock-arms-1's step 60, the palette half made black, caught at colour 33. It is the write
   clock-idle-9's step 65 shows caught at colour 213, so two public frames now show it;
 - `held_1` 496: its steps 327 to 457, the weapon screen after it presses Randomize, and 636 to 1,000.
+
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **the weapon screen** (`liero-0021`): Randomize, left and right on a weapon, the cursor down to DONE!;
+  `clocks_arms` 0.9;
+- **the game after it** (`liero-0022`, after liero-0021): what the weapon screen leaves of `clocks_arms_game`, 0.8 of
+  it at its cut;
+- **the palette at a second clock** (`liero-0023`, after liero-0022): clock-arms-1's step 60, `clocks_menu` 0.9, with
+  clock-idle-9's step 65 kept. liero-0018's witness, a private clock caught at a third colour, stays private.
+
+liero-0021 was accepted on 8 December 2026 (hive 80c7bb5): `clocks_arms` 840 → 1 (clock-arms-4's step 377),
+`clocks_arms_game` 1,695 → 125, `held_1` 496 → 1. When a pass of the weapon screen sees a key now follows from the
+machine's timing above, against the instructions the screen spends before it reads the key. What it leaves of
+`clocks_arms_game` is at clock-arms-1 alone, from step 708. There the reference shows a few red pixels on the line player
+1's worm aims along, others at each step, which the tip does not draw; and from step 970 the tip drops a bonus the
+original does not. liero-0022's text was rewritten for that before its cut: the frames suggest a weapon's sight drawn at
+random, and the task settles it from LIERO.EXE.
+
+liero-0022 was accepted the same day (hive b1a86a7): `clocks_arms_game` 125 → 0, the sight of RIFLE and HANDGUN drawn
+at random as LIERO.EXE does. liero-0023 was accepted on 9 December 2026 (hive 3e1705e): `clocks_menu` 1 → 0, with
+clock-idle-9's step 65 kept. Left of rung 7, with no task yet: clock-arms-4's step 377 (`clocks_arms`) and one step of
+`held_1`, both probably the weapon screen's tight key timing.
+
+Rung 8 then got the UZI clocks above, in a scene of their own, `clocks_uzi` (steps 600 to 1,000), their earlier steps in
+the clock scenes. With them the tip (liero-0023) misses 1,598 steps: `clocks_uzi` 1,596 of 1,604, at each clock every
+step from 602, the first that shows the shot; `clocks_arms` 1 and `held_1` 1.
+
+Planned, one after the other, so that no two open tasks change `src/` together:
+
+- **the UZI's first shots** (`liero-0024`): a press, three short bursts, the bullets and what they hit; up to the held
+  fire at step 720 about a quarter of `clocks_uzi`, so its goal is 0.2;
+- **the held fire** (`liero-0025`, after liero-0024): the clip run out, « Reloading... », the reload; `clocks_uzi` 0.8 of
+  what is left at its cut.
+
+The next weapons, player 2's CHAINGUN first and then those chosen on the weapon screen, get clocks of their own once
+these are done.
 
 ## Exploration
 

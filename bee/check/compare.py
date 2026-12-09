@@ -53,6 +53,12 @@ SCENES = {
     "clock-arms-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
     "clock-arms-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
     "clock-arms-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (513, "clocks_arms_game")),
+    # Rung 8 (9 December 2026): four UZI clocks, game-start's keys to step 400 in the same scenes as the move clocks;
+    # from step 600, where player 1 first fires, their own.
+    "clock-uzi-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
+    "clock-uzi-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
+    "clock-uzi-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
+    "clock-uzi-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_uzi")),
 }
 
 reference, results = sys.argv[1:3]

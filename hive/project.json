@@ -117,7 +117,22 @@
    "sure_frames_missed_clocks_moves",
    "worse_frames_missed_clocks_moves",
    "value_frames_missed_clocks_moves",
-   "base_frames_missed_clocks_moves"
+   "base_frames_missed_clocks_moves",
+   "gain_frames_missed_clocks_arms",
+   "sure_frames_missed_clocks_arms",
+   "worse_frames_missed_clocks_arms",
+   "value_frames_missed_clocks_arms",
+   "base_frames_missed_clocks_arms",
+   "gain_frames_missed_clocks_arms_game",
+   "sure_frames_missed_clocks_arms_game",
+   "worse_frames_missed_clocks_arms_game",
+   "value_frames_missed_clocks_arms_game",
+   "base_frames_missed_clocks_arms_game",
+   "gain_frames_missed_clocks_uzi",
+   "sure_frames_missed_clocks_uzi",
+   "worse_frames_missed_clocks_uzi",
+   "value_frames_missed_clocks_uzi",
+   "base_frames_missed_clocks_uzi"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -139,7 +154,10 @@
    "gain_frames_missed_clocks_cursor": 0.34,
    "gain_frames_missed_clocks_weapons": 0.1,
    "gain_frames_missed_clocks_game": 0.001,
-   "gain_frames_missed_clocks_moves": 0.02
+   "gain_frames_missed_clocks_moves": 0.02,
+   "gain_frames_missed_clocks_arms": 0.02,
+   "gain_frames_missed_clocks_arms_game": 0.02,
+   "gain_frames_missed_clocks_uzi": 0.02
   }
  }
 }
