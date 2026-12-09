@@ -6,8 +6,9 @@
 # judge's figure (held-out scripts included: their seals are public, their frames are not), then frames_missed_<scene> for
 # each scene, the figures a task's goal names (hive/charter.md, "What counts as progress"). It also says what the judge
 # would refuse before it measures anything: an external name without the prefix liero_, a call outside memory and
-# strings, every construct the judge's reading of the compiled code counts as a suspect (bee/check/suspects.py: the
-# same reading, the C line of each byte sequence it flags), and a game that leaves state for the next (the harness
+# strings, every construct the judge's reading of the compiled code counts as a suspect (bee/check/suspects.py and
+# analysis.py, the hive's own, copied from the commit the project pins: the same reading, and for each byte sequence
+# where it is, its function and C line), and a game that leaves state for the next (the harness
 # stops: played again, a script draws differently).
 # Writes in $TMPDIR (or /tmp) alone. Exit 0 when all is well, 1 otherwise.
 #   sh bee/check.sh                 everything
@@ -33,7 +34,17 @@ for o in "$out"/obj/*.o; do
     case "$s" in liero_*) ;; *) echo "REFUSED by the judge: $(basename "$o") defines $s, without the prefix liero_"; status=1;; esac
   done
 done
-python3 bee/check/suspects.py "$out" || status=1
+rm -rf "$out/sources"; mkdir -p "$out/sources/src" "$out/sources/include"  # the judged files (project.py: SOURCES)
+for f in src/*.c src/*.h; do if [ -f "$f" ]; then cp "$f" "$out/sources/src/"; fi; done
+cp include/liero.h "$out/sources/include/"
+if ! python3 -B bee/check/suspects.py "$out" --sources "$out/sources" --prefix liero_ > "$out/suspects.txt"; then
+  cat "$out/suspects.txt"; echo "the reading of the compiled code could not run (its message above)"; status=1
+elif ! grep -qx "SUSPECTS 0" "$out/suspects.txt"; then
+  sed "s/^SUSPECT /REFUSED by the judge: suspect /" "$out/suspects.txt"
+  echo "(the project requires none: change the code each one comes from; a byte sequence spelled by chance across two"
+  echo "instructions or inside a constant goes away when that code compiles differently, hive/charter.md, \"The contract\")"
+  status=1
+fi
 python3 bee/check/bundle.py bee/data bee/judge/scripts "$out/in"
 if ! printf 'verify %s %s\n' "$out/in" "$out/res" | "$out/execution"; then
   echo "REFUSED by the judge: the harness stopped (its message above): a crash, or a game that leaves state for the next"
