@@ -2,7 +2,7 @@
 # project's judge check"): the project's files are whole, and the hive's common judge, at the commit the project's run
 # names, judges the tip against itself as the hive's run judges, refuses a known failure for its own reason, and holds
 # the project's own checks (the scenes, a known success and a second known failure). Taken from the hive's reference,
-# examples/project/.github/workflows/judge-check.yml (Bee-ruche/hive 6d1f9d0), with the project's checks as more steps
+# examples/project/.github/workflows/judge-check.yml (Bee-ruche/hive 607bf41), with the project's checks as more steps
 # written the same way. Every check fails the job:
 # - every step runs under bash, and its first line is set -euo pipefail: a command that fails, a variable never set,
 #   or a failure anywhere in a pipe ends the step, and the step fails the job;
@@ -10,7 +10,7 @@
 # - a step that expects a refusal keeps the code (code=0, then the command followed by || code=$?) and fails unless
 #   it is the code expected; ! before a command does not fail a step under set -e;
 # - a command's output read through <(...) or a pipe's first command fails nothing under set -e: write it to a file.
-# The judge is Bee-ruche/hive's at the commit .github/workflows/hive.yml runs (6d1f9d0): move the three lines together.
+# The judge is Bee-ruche/hive's at the commit .github/workflows/hive.yml runs (607bf41): move the three lines together.
 # The project's code runs only in the judge's containers, without network. This workflow holds no secret, reads only
 # (contents: read, and no checkout keeps a credential), and names each action by a commit. It runs the pull request's
 # own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads that).
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: Bee-ruche/hive
-          ref: 6d1f9d0451d0f1bbf506ad5c00a09ba905426379
+          ref: 607bf410b052f198b6056eb98eb1938831ff8ce3
           path: protocol
           persist-credentials: false
       - name: The judge is the one the project's run names
