@@ -524,14 +524,25 @@ in player 2's view drawn a row low). The tip misses 325 steps: `clock-cycle-1`'s
 steps, every one from 644 but 1003: `clocks_rifle` 216 of 1,100, `clocks_change` 140 of 900, `clocks_shotgun` 201 of
 1,005 (with clock-change-2's step); nothing else moved.
 
+liero-0029, the RIFLE's shot going off beside its worm, was accepted the same day (hive 44ad919): a cell left of the
+level read as LIERO.EXE reads it, from the row's own pointer, which the debris of an explosion at the left edge draws
+on. `clocks_rifle` 216 → 0, `clocks_change` 140 → 0, `clocks_shotgun` 201 → 160. Measured at main 4c32db5 with
+`sh bee/check.sh`, the tip misses 484 steps: `clock-cycle-1`'s 322, clock-arms-4's step 377, one of `held_1`,
+clock-change-2's step 1076 and 159 of `clock-change-5`, all after its first SHOTGUN shot (1000): from
+1005 to 1016 and most steps to 1030, a few pixels where its pellets go off at the level's left edge beside the worm;
+from 1006 to the clock's end, one step in four, the colours that cycle (palette entries 129 to 171) one turn apart
+from the reference, all that differs at 1054 to 1078; and from 1082, as player 1 holds fire, every step, the puffs at
+the edge and the gun's mouth (at 1150 the reference shows a small cross there that the tip does not draw).
+
 Planned, one after the other, so that no two open tasks change `src/` together:
 
-- **The RIFLE's shot going off beside its worm** (`liero-0029`): at `clock-change-5`, the worm hurt, pushed aside and
-  bleeding, and its view following it; 0.5 of `clocks_rifle` (216 missed). It replaces the SHOTGUN task planned
-  before, which liero-0028 left with nothing to gain.
-- **A worm coming in on a bonus** (`liero-0030`): what the original does at `clock-cycle-1` as player 1's worm comes
-  into the level where a bonus lies, and what the bonus leaves of its weapons; 0.1 of `clocks_cycle`, which its steps
-  613 to 652 give (36 of the 322 missed).
+- **The SHOTGUN fired at the level's edge beside its worm** (`liero-0030`): at `clock-change-5` from step 1005, its
+  pellets going off at the edge, the colours that cycle, and the gun's mouth while fire is held; 0.5 of
+  `clocks_shotgun` (160 missed).
+- **A worm coming in on a bonus** (`liero-0031`): what the original does at `clock-cycle-1` as player 1's worm comes
+  into the level where a bonus lies, and what the bonus leaves of its weapons; 0.08 of `clocks_cycle`, which its steps
+  613 to 652 give (36 of the 322 missed; the steps from 875 may follow, and the bound leaves room for a few of the 36
+  that do not).
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
