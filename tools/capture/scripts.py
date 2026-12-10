@@ -146,6 +146,10 @@ PLANS = {
     "clock-change-2": (926727136, 1200, CHANGE_PLAN),
     "clock-change-3": (896904893, 1200, CHANGE_PLAN),
     "clock-change-4": (944246344, 1200, CHANGE_PLAN),
+    # A fifth (10 December 2026), not drawn: a private clock where player 1 stands at the level's left edge, so that its
+    # first RIFLE shot goes off beside it, hurting and pushing it, while all four public change clocks drew the RIFLE
+    # right; published then.
+    "clock-change-5": (901135204, 1200, CHANGE_PLAN),
     # random.Random("lierobee public cycle clocks, 9 December 2026").randint(883612800, 946684799), four draws.
     "clock-cycle-1": (938032360, 1160, CYCLE_PLAN),
     "clock-cycle-2": (941183138, 1160, CYCLE_PLAN),
