@@ -113,6 +113,8 @@ SCENES = {
                        (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
     "clock-change-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
                        (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
+    "clock-change-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_change"),
+                       (640, "clocks_rifle"), (860, "clocks_change"), (1000, "clocks_shotgun")),
     # Rung 9 again (9 December 2026, late): four clocks changing weapon with no RIFLE shot, game-start's keys to step 400
     # as above. From step 600 (clocks_cycle), and from 660 on, player 1 goes round its five weapons both ways, fires the
     # UZI, tries to change while it loads, holds right under the change key and last changes with left already down.
