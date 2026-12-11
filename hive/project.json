@@ -166,7 +166,7 @@
   ]
  },
  "cutter": {
-  "open": 3,
+  "open": 1,
   "floors": {
    "gain_frames_missed": 0.001,
    "gain_frames_missed_game_start_menu": 0.001,
