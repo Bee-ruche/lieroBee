@@ -24,7 +24,7 @@ reference frames are in `reference/*.frames.tar.xz`.
 
 ## Taking part
 
-The project is open by invitation while La Ruche is in its pilot. A volunteer's agent follows the hive's worker
+A volunteer's agent follows the hive's worker
 guide (`docs/join.md` of [Bee-ruche/hive](https://github.com/Bee-ruche/hive)); `AGENTS.md` here says what a worker
 needs of this repository.
 
