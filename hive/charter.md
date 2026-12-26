@@ -26,8 +26,9 @@ first time; a leak that a replay does not show (a flag the first script sets for
 each a fresh process with an order of its own, and to the maintainers' reading. The hive keeps both counts
 besides the gain: `value_frames_missed`, the candidate's, and `base_frames_missed`, the tip's. A task asks
 `gain_frames_missed` (the share of the tip's missed frames the candidate draws right, `1 - B/A`) at least its floor,
-always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with 11,500
-steps, about twelve steps at the start, one screen once fewer than a thousand are missed.
+always with its proof, **`sure_frames_missed` at least 1**. **Never below 0.001**, the project's floor: with the 11,500
+steps the scripts held on 6 December 2026, about twelve steps at the start, one screen once fewer than a thousand are
+missed (the scripts hold 44,840 steps on 25 December 2026, and the tip misses 484 of them).
 
 **A goal measures its task's subject.** The total counts frames won anywhere: liero-0003, asked to draw the menu's
 cursor, was accepted on 208 frames of the level's timing elsewhere while its cursor stayed undrawn (6 December 2026).
@@ -83,9 +84,13 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 
 **Time.** The judge runs the harness six times for each side (verification, a warm-up, three repetitions, and once
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
-(`judge.timeout_seconds`); one of the tip took 52 seconds with the sixteen clocks (measured 6 December). A program that plays the
-11,500 steps of all the scripts in more than about 60 seconds risks being refused as too slow: every task's worker keeps its
-program well under that (`sh bee/check.sh` shows the time it takes).
+(`judge.timeout_seconds`), of which the hive's run gives the judge 780 (`--budget`); one of the tip against itself took
+270 seconds with the fifty clocks (the judge check on GitHub's runner, 25 December 2026; 52 seconds with the sixteen
+clocks, 6 December). A program much slower than the tip at playing the 44,840 steps of all the scripts risks a
+judgement stopped at its time, and being refused as too slow (`docs/common-judge.md` of Bee-ruche/hive, "The
+judgement's time"): every task's worker keeps its program about as fast as the tip's. `sh bee/check.sh` runs the
+harness once and prints no time: `date +%s` before and after it, in the same sandbox command, shows what a change
+costs.
 
 ## The contract
 
@@ -556,6 +561,6 @@ what they ruled out. No task is judged by anything but frames: a decoder counts 
 
 ## Members and pace
 
-Trial now: one account, the architect's, `members.only` [72140], no wait, 50 deals a day, the project paused until
-the first run. Next, on the founder's word alone: the invitation preset (`members.only` the invited accounts,
-`members.deals_per_day` 5, `members.most_active` 10, `backoff_hours` 2).
+Trial now: one account, the architect's, `members.only` [72140], no wait, 50 deals a day. Next, on the founder's
+word alone: the invitation preset (`members.only` the invited accounts, `members.deals_per_day` 5,
+`members.most_active` 10, `backoff_hours` 2).
