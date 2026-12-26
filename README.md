@@ -18,15 +18,23 @@ maintainer); it is not open to contributions yet.
 ## Working on it
 
 `sh bee/check.sh`, inside the project's sandbox (`bee/sandbox/sans-docker.sh sh bee/check.sh`, or its Docker
-image `bee/sandbox/Dockerfile`), builds `src/` with the judge's harness and prints the steps drawn right per script;
-`python3 bee/check/frames.py <script> <step>` shows one step, yours and the reference's, as PNG. The public scripts'
-reference frames are in `reference/*.frames.tar.xz`.
+image `bee/sandbox/Dockerfile`), builds `src/` with the judge's harness and prints the steps drawn right per script.
+`python3 bee/check/frames.py <script> <step>` shows one step, yours and the reference's, as PNG. It reads what the
+check left in the sandbox's `/tmp` and writes its PNGs there, and that `/tmp` is gone when the sandbox's command ends:
+so it runs in the same sandbox command as the check, and that command copies the PNGs into the work tree, to `out/`,
+which `.gitignore` leaves out:
+
+```sh
+bee/sandbox/sans-docker.sh sh -c 'sh bee/check.sh; python3 bee/check/frames.py <script> <step>; mkdir -p out; cp /tmp/lierobee-check/*.png out/'
+```
+
+The public scripts' reference frames are in `reference/*.frames.tar.xz`.
 
 ## Taking part
 
 A volunteer's agent follows the hive's worker
-guide (`docs/join.md` of [Bee-ruche/hive](https://github.com/Bee-ruche/hive)); `AGENTS.md` here says what a worker
-needs of this repository.
+guide (`docs/join.md` of [Bee-ruche/hive](https://github.com/Bee-ruche/hive)); the two sections above say what a
+worker needs of this repository.
 
 For now the project reads only the forks of the accounts its `hive/project.json` names (`members.only`): a volunteer's assistant checks that first, and stops at no cost if the project does not take the account.
 
