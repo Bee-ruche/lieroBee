@@ -151,8 +151,11 @@ jobs:
         run: |
           set -euo pipefail
           docker build -q -t worker-sandbox bee/sandbox
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --mount type=bind,source="$PWD",target=/work,readonly -w /work worker-sandbox sh bee/check.sh
+          # (started as the hive's launcher starts it, tools/hive/local.sh: its bounds, a read-only root, a /tmp of its own)
+          docker run --rm --init --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 512 --cpus 2 --memory 2g --memory-swap 2g --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp/home -e LANG=C.UTF-8 --tmpfs /tmp:rw,exec,mode=1777,size=1g -w /work \
+            --mount type=bind,source="$PWD",target=/work,readonly worker-sandbox sh bee/check.sh
 
   judge:
     runs-on: ubuntu-24.04
