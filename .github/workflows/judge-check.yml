@@ -11,7 +11,8 @@
 #   it is the code expected; ! before a command does not fail a step under set -e;
 # - a command's output read through <(...) or a pipe's first command fails nothing under set -e: write it to a file.
 # The judge is Bee-ruche/hive's at the commit .github/workflows/hive.yml runs (3c4ba13): move the three lines together.
-# The project's code runs only in the judge's containers, without network. This workflow holds no secret, reads only
+# The project's code runs only in the judge's containers and in the workers' sandbox,
+# without network. This workflow holds no secret, reads only
 # (contents: read, and no checkout keeps a credential), and names each action by a commit. It runs the pull request's
 # own copy of itself: it tells mistakes, it does not guard against a pull request that changes it (who merges reads that).
 
@@ -31,7 +32,7 @@ concurrency:
 jobs:
   files:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -91,6 +92,67 @@ jobs:
               problems.append("a held-out script's frames are in reference/")
           sys.exit("; ".join(problems) if problems else 0)
           EOF
+      - name: The harness's SHA-256 is hashlib's, by the processor's own instructions and in plain C
+        run: |
+          set -euo pipefail
+          # The judge's own file (bee/judge/sha256.c), never the program's: built with bee/judge/build.sh's options.
+          mkdir "$RUNNER_TEMP/digest"
+          cat > "$RUNNER_TEMP/digest/main.c" <<'EOF'
+          #include "sha256.c"
+          #include <stdio.h>
+          #include <stdlib.h>
+          /* usage: main: the way this program digests; main SIZE < bytes: the digest of each SIZE bytes of the input */
+          int main(int argc, char **argv)
+          {
+              size_t size = argc == 2 ? strtoul(argv[1], NULL, 10) : 0;
+              unsigned char *b = malloc(size + 1), d[32];
+              int i;
+              if (argc == 1)
+                  return puts(has_sha() ? "instructions" : "plain") < 0;
+              if (argc != 2 || !b)
+                  return 2;
+              do {
+                  if (fread(b, 1, size, stdin) != size)
+                      break;
+                  lierobee_sha256(b, size, d);
+                  for (i = 0; i < 32; i++)
+                      printf("%02x", d[i]);
+                  putchar('\n');
+              } while (size);
+              return 0;
+          }
+          EOF
+          for way in "" -DLIEROBEE_SHA256_PLAIN; do
+            cc -O2 -g -std=gnu11 -D_GNU_SOURCE -Wall -Wextra -Werror $way -Ibee/judge "$RUNNER_TEMP/digest/main.c" \
+              -o "$RUNNER_TEMP/digest/main$way"
+          done
+          expected=instructions
+          if ! grep -m1 -o -w sha_ni /proc/cpuinfo; then
+            echo "::warning::this machine's processor has no SHA instructions: the plain C is checked twice, and they are not"
+            expected=plain
+          fi
+          said="$("$RUNNER_TEMP/digest/main") $("$RUNNER_TEMP/digest/main-DLIEROBEE_SHA256_PLAIN")"
+          [ "$said" = "$expected plain" ] || { echo "::error::the two programs digest by: $said, not by: $expected plain"; exit 1; }
+          python3 -B - "$RUNNER_TEMP/digest/main" "$RUNNER_TEMP/digest/main-DLIEROBEE_SHA256_PLAIN" <<'EOF'
+          import hashlib, os, subprocess, sys, time
+          for program in sys.argv[1:]:
+              # Every length around the padding's edges, then screens (64,768 bytes), of bytes drawn here.
+              for size, count in [(n, 3 if n else 1) for n in range(0, 260)] + [(64768, 2000)]:
+                  data = os.urandom(size * count)
+                  start = time.monotonic()
+                  got = subprocess.run([program, str(size)], input=data, capture_output=True, check=True).stdout.decode().split()
+                  spent = time.monotonic() - start
+                  want = [hashlib.sha256(data[i * size:(i + 1) * size]).hexdigest() for i in range(count)]
+                  if got != want:
+                      sys.exit(f"{os.path.basename(program)}: another digest than hashlib's at {size} bytes")
+              print(f"{os.path.basename(program)}: hashlib's digests at every length; 2,000 screens in {spent:.2f} s")
+          EOF
+      - name: A worker's own check passes on the tip, in the workers' sandbox (what it refuses, every worker is told to change)
+        run: |
+          set -euo pipefail
+          docker build -q -t worker-sandbox bee/sandbox
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --mount type=bind,source="$PWD",target=/work,readonly -w /work worker-sandbox sh bee/check.sh
 
   judge:
     runs-on: ubuntu-24.04
