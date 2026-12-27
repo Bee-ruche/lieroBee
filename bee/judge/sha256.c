@@ -50,7 +50,7 @@ static void plain_blocks(uint32_t h[8], const unsigned char *p, size_t count)
 }
 
 #if defined(__x86_64__) && defined(__GLIBC__) && !defined(LIEROBEE_SHA256_PLAIN)
-#if __GLIBC_PREREQ(2, 33) /* <sys/platform/x86.h> */
+#if __GLIBC_PREREQ(2, 34) /* <sys/platform/x86.h> and CPU_FEATURE_ACTIVE */
 #define LIEROBEE_SHA256_FAST 1
 #endif
 #endif
