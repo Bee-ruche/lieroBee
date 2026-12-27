@@ -1,7 +1,9 @@
 /* SHA-256 (FIPS 180-4), written for lieroBee's harness; checked against hashlib by .github/workflows/judge-check.yml.
    The harness digests every screen of every script, some 6 GB a run: nearly all of its time. So blocks go through the
    processor's own SHA-256 instructions where it has them (x86-64), and through the plain C below anywhere else. Both
-   give the same digest; -DLIEROBEE_SHA256_PLAIN builds the plain C alone (the check compares the two). */
+   give the same digest; -DLIEROBEE_SHA256_PLAIN builds the plain C alone (the check compares the two).
+   The C library says what the processor has: never the instruction cpuid here, nor what the compiler offers for it. The
+   judge's reading of the linked program (bee/check/suspects.py for a worker) counts cpuid as a suspect, wherever it is. */
 #include "sha256.h"
 
 #include <stdint.h>
@@ -47,23 +49,20 @@ static void plain_blocks(uint32_t h[8], const unsigned char *p, size_t count)
     }
 }
 
-#if defined(__x86_64__) && !defined(LIEROBEE_SHA256_PLAIN)
-#include <cpuid.h>
-#include <immintrin.h>
+#if defined(__x86_64__) && defined(__GLIBC__) && !defined(LIEROBEE_SHA256_PLAIN)
+#if __GLIBC_PREREQ(2, 33) /* <sys/platform/x86.h> */
+#define LIEROBEE_SHA256_FAST 1
+#endif
+#endif
 
-/* Whether the processor has the instructions sha_blocks uses: SSSE3 and SSE4.1 (leaf 1), SHA (leaf 7). Asked once: the
-   question itself is slow in a virtual machine. */
+#ifdef LIEROBEE_SHA256_FAST
+#include <immintrin.h>
+#include <sys/platform/x86.h>
+
+/* Whether the processor has the instructions sha_blocks uses. */
 static int has_sha(void)
 {
-    static int known; /* 0: not asked yet; 1: it has them; 2: it does not */
-    if (!known) {
-        unsigned a, b, c, d;
-        known = 2;
-        if (__get_cpuid(1, &a, &b, &c, &d) && (c & (1u << 9)) && (c & (1u << 19)) &&
-            __get_cpuid_count(7, 0, &a, &b, &c, &d) && (b & (1u << 29)))
-            known = 1;
-    }
-    return known == 1;
+    return CPU_FEATURE_ACTIVE(SHA) && CPU_FEATURE_ACTIVE(SSE4_1) && CPU_FEATURE_ACTIVE(SSSE3);
 }
 
 /* The same compression as block()'s, four rounds at a time. The instructions keep the state as two words of four, ABEF
@@ -110,6 +109,11 @@ static void blocks(uint32_t h[8], const unsigned char *p, size_t count)
         plain_blocks(h, p, count);
 }
 #else
+static inline int has_sha(void)
+{
+    return 0;
+}
+
 static void blocks(uint32_t h[8], const unsigned char *p, size_t count)
 {
     plain_blocks(h, p, count);
