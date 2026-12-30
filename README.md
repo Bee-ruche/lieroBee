@@ -15,6 +15,15 @@ maintainer); it is not open to contributions yet.
   drew right, and measures how many more it draws right. `hive/charter.md` says the rest, and what is never accepted
   (stored frames, an emulator of LIERO.EXE, code from OpenLiero or lierolibre).
 
+## Where it stands (30 December 2026)
+
+The program draws **44,356 of the 44,840 steps** of the judge's scripts exactly as LIERO.EXE does. Drawn right at
+every step: the menu and its cursor, « Select your weapons » confirmed as it comes, a game left alone, both worms
+walking and jumping, the UZI, the CHAINGUN, and the RIFLE with the change of weapon before it. Still to be drawn
+right: the SHOTGUN's shots (160 steps of 1,005 are missed), going round all five weapons in the game (322 of 2,244),
+one step of the weapon screen when its weapons are changed, and one of the held-out script. The scripts play a part of
+the game only, and no figure here speaks of the rest. `sh bee/check.sh` prints these figures.
+
 ## Working on it
 
 `sh bee/check.sh`, inside the project's sandbox (`bee/sandbox/sans-docker.sh sh bee/check.sh`, or its Docker
