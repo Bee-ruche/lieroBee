@@ -641,8 +641,8 @@ clocks, and two with the death clocks' plan gained. `clock-death-5` was then pub
 `clocks_explosives` 605 of 2,565, `clocks_death` 2,436 of 2,440; 3,093 steps in all. liero-0040 was cut before it; one task waits
 for it in the backlog:
 
-- **Where the worms come into the level** (`liero-0041`): at clock-death-5, from step 552, the places the original takes; 0.5
-  of `clocks_game`, whose 48 missed steps are all there.
+- **Where the worms come into the level** (`liero-0041`): at clock-death-5, from step 552, the places the original takes; 0.15
+  of `clocks_game`, whose 48 missed steps are all there: player 1's place alone gives nine of them (552 to 560).
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
