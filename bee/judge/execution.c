@@ -37,7 +37,7 @@
 
 #define MAX_STEPS 200000u
 #define MAX_FILE (16u << 20)
-#define MAX_INPUTS 64 /* the scripts of one run: four today */
+#define MAX_INPUTS 128 /* the scripts of one run: sixty-six today */
 
 extern char **environ;
 
