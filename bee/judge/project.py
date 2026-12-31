@@ -122,6 +122,17 @@ SCENES = {
     "clock-cycle-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_cycle")),
     "clock-cycle-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_cycle")),
     "clock-cycle-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_cycle")),
+    # Rung 10 (31 December 2026): four clocks firing player 1's two weapons no script had fired, game-start's keys to step
+    # 400 as above. From step 600 (clocks_rockets), and from 660 on, it changes to the MINI ROCKETS and fires them; from 880
+    # (clocks_grasshopper) it changes to the GRASSHOPPER and fires it once, its whole clip.
+    "clock-rockets-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
+                        (880, "clocks_grasshopper")),
+    "clock-rockets-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
+                        (880, "clocks_grasshopper")),
+    "clock-rockets-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
+                        (880, "clocks_grasshopper")),
+    "clock-rockets-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
+                        (880, "clocks_grasshopper")),
 }
 SCENE_NAMES = tuple(dict.fromkeys(scene for scenes in SCENES.values() for _, scene in scenes))  # each once
 FIGURES = ("frames_missed",) + tuple(f"frames_missed_{scene}" for scene in SCENE_NAMES)
