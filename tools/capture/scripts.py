@@ -58,6 +58,15 @@ CYCLE_PLAN = (GAME_PLAN + [(660, 30, "LSHIFT")] + taps(665, 7, 4, "G", held=2) +
                           (860, 40, "LCTRL"), (910, 20, "LSHIFT"), (915, 2, "G"), (1060, 70, "LSHIFT"), (1065, 60, "G"),
                           (1135, 25, "D"), (1145, 15, "LSHIFT")])
 
+# Rung 10 (31 December 2026): player 1's two weapons no script had fired, the MINI ROCKETS (its third in LIERO.DAT) and the
+# GRASSHOPPER (its fourth). The game's start as game-start's; from step 660 player 1 changes twice right, to the MINI
+# ROCKETS, fires two shots, then holds fire for 25 steps, short of its clip's end (it loads for over 400 steps, and a
+# change is refused meanwhile); then one change more, to the GRASSHOPPER, one shot, its whole clip, which goes on
+# hopping and going off, and fire held for 20 steps while it loads; no other key, to step 1200.
+ROCKETS_PLAN = (GAME_PLAN + [(660, 25, "LSHIFT"), (665, 2, "G"), (675, 2, "G"), (700, 1, "LCTRL"), (760, 1, "LCTRL"),
+                             (820, 25, "LCTRL"), (880, 20, "LSHIFT"), (885, 2, "G"), (920, 1, "LCTRL"),
+                             (1060, 20, "LCTRL")])
+
 PLANS = {
     # Rung 1: the menu appears and idles (public).
     "menu-idle": (915192000, 700, []),
@@ -155,6 +164,11 @@ PLANS = {
     "clock-cycle-2": (941183138, 1160, CYCLE_PLAN),
     "clock-cycle-3": (895493749, 1160, CYCLE_PLAN),
     "clock-cycle-4": (936271594, 1160, CYCLE_PLAN),
+    # random.Random("lierobee public rocket clocks, 31 December 2026").randint(883612800, 946684799), four draws.
+    "clock-rockets-1": (944216519, 1200, ROCKETS_PLAN),
+    "clock-rockets-2": (921024271, 1200, ROCKETS_PLAN),
+    "clock-rockets-3": (886344479, 1200, ROCKETS_PLAN),
+    "clock-rockets-4": (920713862, 1200, ROCKETS_PLAN),
 }
 
 

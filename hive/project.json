@@ -159,7 +159,17 @@
    "sure_frames_missed_clocks_cycle",
    "worse_frames_missed_clocks_cycle",
    "value_frames_missed_clocks_cycle",
-   "base_frames_missed_clocks_cycle"
+   "base_frames_missed_clocks_cycle",
+   "gain_frames_missed_clocks_rockets",
+   "sure_frames_missed_clocks_rockets",
+   "worse_frames_missed_clocks_rockets",
+   "value_frames_missed_clocks_rockets",
+   "base_frames_missed_clocks_rockets",
+   "gain_frames_missed_clocks_grasshopper",
+   "sure_frames_missed_clocks_grasshopper",
+   "worse_frames_missed_clocks_grasshopper",
+   "value_frames_missed_clocks_grasshopper",
+   "base_frames_missed_clocks_grasshopper"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -188,7 +198,9 @@
    "gain_frames_missed_clocks_change": 0.02,
    "gain_frames_missed_clocks_rifle": 0.02,
    "gain_frames_missed_clocks_shotgun": 0.02,
-   "gain_frames_missed_clocks_cycle": 0.02
+   "gain_frames_missed_clocks_cycle": 0.02,
+   "gain_frames_missed_clocks_rockets": 0.02,
+   "gain_frames_missed_clocks_grasshopper": 0.02
   }
  }
 }
