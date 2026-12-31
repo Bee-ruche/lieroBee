@@ -575,8 +575,13 @@ backlog for the first (`liero-0034`, the same task, was closed minutes after its
 
 - **The MINI ROCKETS fired** (`liero-0033`): LIERO.EXE's kind 37, of the path (DS_PATH 3) `src/liero_fire.c` says it
   leaves out, which gathers speed as it flies; 0.5 of `clocks_rockets`.
-- **The GRASSHOPPER fired** (`liero-0035`): kind 36, whose one splinter, a light object of kind 16, hops on and goes off
-  again and again; 0.5 of `clocks_grasshopper`, of what the tip misses once the rockets are right.
+liero-0033 was accepted the same day (hive 23d1644), and did both: `clocks_rockets` 712 to 0, `clocks_grasshopper` 1,284 to
+46, 1,999 steps in all to 49, and no step wrong at the maintainers' own two rockets clocks (499 before at each). So
+liero-0035, which planned the GRASSHOPPER, leaves the backlog, and one task takes what is left of it:
+
+- **The GRASSHOPPER's last wrong steps** (`liero-0036`): one light object it throws, a few pixels from the original's at
+  clock-rockets-2 from step 1155, then all that follows; 0.5 of the 46. With it, three single steps are left (above, and
+  `clock-rockets-4`'s menu, step 62): the next rung needs new clocks.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
