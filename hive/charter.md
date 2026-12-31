@@ -548,6 +548,11 @@ Planned, one after the other, so that no two open tasks change `src/` together:
   into the level where a bonus lies, and what the bonus leaves of its weapons; 0.08 of `clocks_cycle`, which its steps
   613 to 652 give (36 of the 322 missed; the steps from 875 may follow, and the bound leaves room for a few of the 36
   that do not).
+- **The LARPA, taken from a box, fired** (`liero-0032`): liero-0031 was accepted on 31 December 2026 (hive 3c70cca:
+  `clocks_cycle` 322 to 285, `clocks_shotgun` 1 to 0). At `clock-cycle-1`, step 875, the worm backs onto a box and takes
+  the LARPA, and every step is right until then; from 876 the tip misses all of them, for it rebuilds only the shots drawn
+  as a pixel, and the LARPA's is a picture. 0.1 of `clocks_cycle` (285 missed). With it, the clocks published show nothing
+  more but two single steps (clock-arms-4's 377 and `held_1`'s 352): the next rung needs new clocks.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
