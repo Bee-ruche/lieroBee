@@ -644,6 +644,20 @@ for it in the backlog:
 - **Where the worms come into the level** (`liero-0041`): at clock-death-5, from step 552, the places the original takes; 0.15
   of `clocks_game`, whose 48 missed steps are all there: player 1's place alone gives nine of them (552 to 560).
 
+liero-0040 was accepted the same day (hive c59b560): `clocks_death` 2,436 to 396, those left all at clock-death-5. No step was lost
+at the maintainers' private clocks, and two with the death clocks' plan are now right to the end (618 and 513 steps missed before).
+Measured at that tip with `sh bee/check.sh`, 1,053 steps are missed: clock-death-5's 1,049 from step 552, which liero-0041 is about,
+and four single steps: two of `clocks_menu` (clock-rockets-4's step 62, clock-death-3's step 61), clock-arms-4's step 377 and one of
+`held_1`. Two tasks wait in the backlog, one after the other:
+
+- **The palette caught as it goes black, at two more clocks** (`liero-0042`): the reference has 95 colours black at clock-rockets-4
+  where the tip has 93, and 166 at clock-death-3 where the tip has 169; 0.4 of `clocks_menu`, one of the two.
+- **A weapon changed shows one step late** (`liero-0043`): clock-arms-4's step 377, the new name a step after the original's; 0.9 of
+  `clocks_arms`, that step.
+
+With them the public clocks hold nothing more to win but what liero-0041 may leave of clock-death-5: the next rung needs new clocks,
+and a scene of its own in the settings, which the project's owner merges.
+
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
 ## Exploration
