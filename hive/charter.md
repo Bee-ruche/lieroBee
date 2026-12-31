@@ -655,8 +655,15 @@ and four single steps: two of `clocks_menu` (clock-rockets-4's step 62, clock-de
 - **A weapon changed shows one step late** (`liero-0043`): clock-arms-4's step 377, the new name a step after the original's; 0.9 of
   `clocks_arms`, that step.
 
-With them the public clocks hold nothing more to win but what liero-0041 may leave of clock-death-5: the next rung needs new clocks,
-and a scene of its own in the settings, which the project's owner merges.
+liero-0041 was accepted the same day (hive 6a53fd1): clock-death-5 is right on every step (1,049 missed before), `clocks_game` 48 to 0,
+`clocks_explosives` 605 to 0, `clocks_death` 396 to 0. The level's start is taken 0.008 of a tick later (`LEVEL_PHASE`), a figure
+measured from the clocks, not worked out from LIERO.EXE, as its comment says. No step was lost at the maintainers' private clocks.
+Measured at that tip with `sh bee/check.sh`, the four single steps above are all that is missed, and what `liero-0042` and
+`liero-0043` say of theirs still holds: 2 colours at clock-rockets-4's step 62, 3 at clock-death-3's step 61, 193 pixels at
+clock-arms-4's step 377.
+
+With those two the public clocks hold nothing more to win but `held_1`'s step 352: the next rung needs new clocks, and a scene of its
+own in the settings, which the project's owner merges.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
