@@ -40,7 +40,6 @@ struct liero_game *liero_new(const struct liero_data *data)
         free(game);
         return NULL;
     }
-    liero_mark_moved(game);
     return game;
 }
 
