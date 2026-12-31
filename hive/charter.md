@@ -570,12 +570,12 @@ Planned, one after the other, so that no two open tasks change `src/` together:
 liero-0032 was accepted the same day (hive b269869): `clocks_cycle` 285 to 0, and the tip missed those two steps alone.
 Measured with the rockets clocks (above) and `sh bee/check.sh`, it draws every step to 701 right at all four, but one of
 `clock-rockets-4`'s menu (step 62), and misses every step from 702, the MINI ROCKETS' first shot: `clocks_rockets` 712
-of 1,120, `clocks_grasshopper` 1,284 of 1,284, `clocks_menu` 1 of 13,469, 1,999 steps in all. Both tasks are published
-together, the second needing the first:
+of 1,120, `clocks_grasshopper` 1,284 of 1,284, `clocks_menu` 1 of 13,469, 1,999 steps in all. The second task waits in the
+backlog for the first (`liero-0034`, the same task, was closed minutes after its cut: published beside the first, it could be dealt before it):
 
 - **The MINI ROCKETS fired** (`liero-0033`): LIERO.EXE's kind 37, of the path (DS_PATH 3) `src/liero_fire.c` says it
   leaves out, which gathers speed as it flies; 0.5 of `clocks_rockets`.
-- **The GRASSHOPPER fired** (`liero-0034`): kind 36, whose one splinter, a light object of kind 16, hops on and goes off
+- **The GRASSHOPPER fired** (`liero-0035`): kind 36, whose one splinter, a light object of kind 16, hops on and goes off
   again and again; 0.5 of `clocks_grasshopper`, of what the tip misses once the rockets are right.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
