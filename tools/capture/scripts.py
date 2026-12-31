@@ -95,7 +95,7 @@ DEATH_PLAN = (GAME_PLAN + [(600, 50, "DOWN"), (660, 32, "RALT"), (665, 2, "LEFT"
 # the alphabet's order, the same at every clock); then DONE! at 470, player 2's at 400. From 690 player 1 aims up; from 730 it
 # changes three times right, to the LASER, fires it twice for one step and once for 30, short of its load's end (it loads for
 # 400 frames, and a change is refused meanwhile); from 880 it changes back once, to the MISSILE, fires its one shot at 920, and
-# holds right, then left, while it flies and after; no other key but up from 1000, to step 1200.
+# holds right, then left (it goes off between 930 and 949); no other key but up from 1000, to step 1200.
 BEAM_PLAN = ([(220, 4, "ENTER")] + taps(300, 15, 3, "F") + [(345, 3, "G"), (360, 3, "F")] + taps(375, 10, 6, "G")
              + [(440, 3, "F"), (455, 3, "F"), (470, 3, "LCTRL")] + taps(305, 15, 6, "DOWN")
              + [(400, 3, "RCTRL"), (690, 25, "R"), (730, 35, "LSHIFT"), (735, 2, "G"), (745, 2, "G"), (755, 2, "G"),

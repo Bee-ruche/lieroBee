@@ -68,7 +68,7 @@ scene gives without its subject:
 | `clocks_explosives` | clock-death-1 to 4, 600-1089; clock-death-5, 600-1204 | player 2 aiming down, changing to the EXPLOSIVES and dropping them at its feet, fire held, until its last wound, at five clocks | the same floor, 0.02 |
 | `clocks_death` | clock-death-1 to 4, 1090-1600; clock-death-5, 1205-1600 | player 2 dying of its own EXPLOSIVES, then out of the level, back in another place once it presses fire, one more load dropped, a walk, at five clocks | the same floor, 0.02 |
 | `clocks_laser` | clock-beam-1 to 4, 730-919 | player 1 changing to the LASER and firing it: two shots of one step, then fire held for 30 steps, at four clocks | the same floor, 0.02 |
-| `clocks_missile` | clock-beam-1 to 4, 920-1200 | player 1 firing the MISSILE and steering it, right then left; it goes off between steps 930 and 949, and what it leaves, at four clocks | the same floor, 0.02 |
+| `clocks_missile` | clock-beam-1 to 4, 920-1200 | player 1 firing the MISSILE and steering it right (at clock-beam-2, where it flies longest, left too); it goes off between steps 930 and 949, and what it leaves, at four clocks | the same floor, 0.02 |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -706,7 +706,8 @@ them from being open together:
 
 - **The LASER's beam** (`liero-0045`): 0.5 of `clocks_laser`.
 - **The MISSILE, steered by its player** (`liero-0046`): 0.03 of `clocks_missile`, 34 steps. Its flight, from 922 to the step
-  before it goes off (929, 948, 932 and 933), is 58 of them, and the first four of each clock come before any steering.
+  before it goes off (929, 948, 932 and 933), is 58 of them. The same scripts captured with no steering show
+  the same steps to 927 at clock-beam-1 and to 926 at clock-beam-2: about 22 of the 58 come before the steering shows, under the goal.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
