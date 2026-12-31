@@ -621,10 +621,14 @@ Measured with the death clocks (above), that tip draws the EXPLOSIVES right at a
 981 to 983, and nothing after: `clocks_explosives` 427 of 1,960, `clocks_death` 2,044 of 2,044. Two tasks wait in the
 backlog:
 
-- **A badly hurt worm bleeds, and a worm dies** (`liero-0039`): 0x458c to 0x48a9, with what a dead worm changes in a frame;
-  0.2 of `clocks_death` (the 150 frames before it is put elsewhere are three in ten of it).
-- **The wait and the return** (`liero-0040`): 0x48ac to 0x4c71, with the view's way there and its words; 0.3 of
-  `clocks_death`, of what the tip misses once the death is right.
+- **What a badly hurt worm does** (`liero-0039`): the steps before the death, from 981 to 983 on; 0.02 of
+  `clocks_explosives`.
+- **A worm dies, and comes back** (`liero-0040`): the death, the time out of the level and the way back, from step 1090;
+  0.02 of `clocks_death`.
+
+Both lines were written again the same day, before either was published, from this charter and the judge's figures alone:
+nothing in them comes from a reading of LIERO.EXE made for the cut. Their goals are the floors, since no measure says how
+much one finding gives.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
