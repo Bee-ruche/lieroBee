@@ -169,7 +169,22 @@
    "sure_frames_missed_clocks_grasshopper",
    "worse_frames_missed_clocks_grasshopper",
    "value_frames_missed_clocks_grasshopper",
-   "base_frames_missed_clocks_grasshopper"
+   "base_frames_missed_clocks_grasshopper",
+   "gain_frames_missed_clocks_aim",
+   "sure_frames_missed_clocks_aim",
+   "worse_frames_missed_clocks_aim",
+   "value_frames_missed_clocks_aim",
+   "base_frames_missed_clocks_aim",
+   "gain_frames_missed_clocks_dig",
+   "sure_frames_missed_clocks_dig",
+   "worse_frames_missed_clocks_dig",
+   "value_frames_missed_clocks_dig",
+   "base_frames_missed_clocks_dig",
+   "gain_frames_missed_clocks_rope",
+   "sure_frames_missed_clocks_rope",
+   "worse_frames_missed_clocks_rope",
+   "value_frames_missed_clocks_rope",
+   "base_frames_missed_clocks_rope"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -200,7 +215,10 @@
    "gain_frames_missed_clocks_shotgun": 0.02,
    "gain_frames_missed_clocks_cycle": 0.02,
    "gain_frames_missed_clocks_rockets": 0.02,
-   "gain_frames_missed_clocks_grasshopper": 0.02
+   "gain_frames_missed_clocks_grasshopper": 0.02,
+   "gain_frames_missed_clocks_aim": 0.02,
+   "gain_frames_missed_clocks_dig": 0.02,
+   "gain_frames_missed_clocks_rope": 0.02
   }
  }
 }

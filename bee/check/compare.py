@@ -97,6 +97,17 @@ SCENES = {
                         (880, "clocks_grasshopper")),
     "clock-rockets-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
                         (880, "clocks_grasshopper")),
+    # Rung 11 (31 December 2026): four clocks where both players aim up and down (from step 600, clocks_aim), dig with both
+    # directions held (from 740, clocks_dig), then throw the rope, wind it in and out, push along it and let go (from 890,
+    # clocks_rope); game-start's keys to step 400 as above.
+    "clock-rope-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_aim"),
+                     (740, "clocks_dig"), (890, "clocks_rope")),
+    "clock-rope-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_aim"),
+                     (740, "clocks_dig"), (890, "clocks_rope")),
+    "clock-rope-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_aim"),
+                     (740, "clocks_dig"), (890, "clocks_rope")),
+    "clock-rope-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_aim"),
+                     (740, "clocks_dig"), (890, "clocks_rope")),
 }
 
 reference, results = sys.argv[1:3]
