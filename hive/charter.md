@@ -47,7 +47,7 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the fifty clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change and cycle 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the fifty-eight clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change, cycle, rockets and rope 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at thirty-three clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at twenty-two more | |
@@ -62,6 +62,9 @@ scene gives without its subject:
 | `clocks_cycle` | clock-cycle-1 to 4, 600-1160 | from step 660 player 1 going round its five weapons both ways, the UZI fired, a change while it loads, right held under the change key, a change with left already down; no RIFLE or SHOTGUN shot, at four clocks | the same floor, 0.02 |
 | `clocks_rockets` | clock-rockets-1 to 4, 600-879 | from step 660 player 1 changing to the MINI ROCKETS and firing them: two shots, then fire held for 25 steps, at four clocks | the same floor, 0.02 |
 | `clocks_grasshopper` | clock-rockets-1 to 4, 880-1200 | player 1 changing to the GRASSHOPPER and firing it once, its whole load, then pressing fire while it loads, at four clocks | the same floor, 0.02 |
+| `clocks_aim` | clock-rope-1 to 4, 600-739 | both players aiming up, then down, at four clocks | the tip draws them right (31 December 2026): held by no regression alone |
+| `clocks_dig` | clock-rope-1 to 4, 740-889 | both players digging: one direction held, the other tapped five times; then each turns back towards what it dug, at four clocks | the same floor, 0.02 |
+| `clocks_rope` | clock-rope-1 to 4, 890-1200 | both players throwing the rope, winding it in and out, pushing along it, letting go; player 1 once more, hanging to the end, at four clocks | the same floor, 0.02 |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -88,7 +91,7 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
 (`judge.timeout_seconds`), of which the hive's run gives the judge 780 (`--budget`); one of the tip against itself took
 270 seconds with the fifty clocks (the judge check on GitHub's runner, 25 December 2026; 52 seconds with the sixteen
-clocks, 6 December). A program much slower than the tip at playing the 49,640 steps of all the scripts risks a
+clocks, 6 December). A program much slower than the tip at playing the 54,440 steps of all the scripts risks a
 judgement stopped at its time, and being refused as too slow (`docs/common-judge.md` of Bee-ruche/hive, "The
 judgement's time"): every task's worker keeps its program about as fast as the tip's. `sh bee/check.sh` runs the
 harness once and prints no time: `date +%s` before and after it, in the same sandbox command, shows what a change
@@ -177,6 +180,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-change-5` | 1,200 | 901135204, a former private clock (not drawn) | the same as clock-change-1 to `4` | public |
 | `clock-cycle-1` to `4` | 1,160 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 goes round its weapons both ways and fires the UZI, never the RIFLE or the SHOTGUN | public |
 | `clock-rockets-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 changes to the MINI ROCKETS and fires them, then to the GRASSHOPPER and fires it | public |
+| `clock-rope-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then both players aim up and down (from 600), dig (from 740), and throw the rope, wind it in and out and let go (from 890) | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -257,6 +261,12 @@ ROCKETS, fires two shots and holds fire for 25 steps, short of its clip's end (i
 original refuses a change meanwhile); from 880 it changes once more, to the GRASSHOPPER, fires one shot, its whole
 load, which goes on hopping and going off, and holds fire for 20 steps while it loads. The maintainers keep private
 clocks with that plan too.
+Later the same day, once liero-0033 had both weapons, rung 11 got its public scripts: `clock-rope-1` to `4`, four clocks
+drawn from a written seed, 1,200 steps each, for what a worm does besides walking, jumping and firing. Each plays
+game-start's keys; from step 600 both players aim up and down; from 740 each holds a direction and taps the other,
+which digs; from 890 each, the change key held, throws the rope, winds it in and out and pushes along it, then lets go;
+player 1 throws it once more at 1103 and hangs from it to the end. The maintainers keep private clocks with that plan
+too.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -320,6 +330,8 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
 10. **The weapons that gather speed or go on by themselves** (added 31 December 2026, once the change and the cycle
    clocks were done): the MINI ROCKETS, then the GRASSHOPPER, the last two of player 1's five in LIERO.DAT, at the
    rockets clocks.
+11. **What a worm does besides** (added 31 December 2026, once the rockets were done): digging, then the ninja rope, at
+   the rope clocks.
 
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
@@ -582,6 +594,14 @@ liero-0035, which planned the GRASSHOPPER, leaves the backlog, and one task take
 - **The GRASSHOPPER's last wrong steps** (`liero-0036`): one light object it throws, a few pixels from the original's at
   clock-rockets-2 from step 1155, then all that follows; 0.5 of the 46. With it, three single steps are left (above, and
   `clock-rockets-4`'s menu, step 62): the next rung needs new clocks.
+
+Measured with the rope clocks (above) and `sh bee/check.sh`, that tip draws every step to 746 right at all four, the
+aiming included, and misses every step from 747, the first bite dug: `clocks_dig` 572 of 600, `clocks_rope` 1,244 of
+1,244, 1,865 steps in all with the 49 above. The first task is published; the second waits in the backlog for it:
+
+- **Digging** (`liero-0037`): what LIERO.EXE does at 0x4058 to 0x4554 with both directions held; 0.5 of `clocks_dig`.
+- **The ninja rope** (`liero-0038`): its keys (0x3192), its own frame (0xa396) and its drawing (0x9673, 0x9c50); 0.3 of
+  `clocks_rope`, of what the tip misses once the digging is right.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
