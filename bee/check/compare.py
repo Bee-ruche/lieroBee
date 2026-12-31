@@ -108,6 +108,17 @@ SCENES = {
                      (740, "clocks_dig"), (890, "clocks_rope")),
     "clock-rope-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_aim"),
                      (740, "clocks_dig"), (890, "clocks_rope")),
+    # Rung 12 (31 December 2026): four clocks where player 2 changes to the EXPLOSIVES and drops them at its own feet (from
+    # step 600, clocks_explosives) until it dies, waits, comes back in another place and drops one clip more (from 1090, the
+    # first step of the four that shows a death, clocks_death); game-start's keys to step 400 as above.
+    "clock-death-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1090, "clocks_death")),
+    "clock-death-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1090, "clocks_death")),
+    "clock-death-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1090, "clocks_death")),
+    "clock-death-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1090, "clocks_death")),
 }
 
 reference, results = sys.argv[1:3]

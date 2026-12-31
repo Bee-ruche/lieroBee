@@ -184,7 +184,17 @@
    "sure_frames_missed_clocks_rope",
    "worse_frames_missed_clocks_rope",
    "value_frames_missed_clocks_rope",
-   "base_frames_missed_clocks_rope"
+   "base_frames_missed_clocks_rope",
+   "gain_frames_missed_clocks_explosives",
+   "sure_frames_missed_clocks_explosives",
+   "worse_frames_missed_clocks_explosives",
+   "value_frames_missed_clocks_explosives",
+   "base_frames_missed_clocks_explosives",
+   "gain_frames_missed_clocks_death",
+   "sure_frames_missed_clocks_death",
+   "worse_frames_missed_clocks_death",
+   "value_frames_missed_clocks_death",
+   "base_frames_missed_clocks_death"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -218,7 +228,9 @@
    "gain_frames_missed_clocks_grasshopper": 0.02,
    "gain_frames_missed_clocks_aim": 0.02,
    "gain_frames_missed_clocks_dig": 0.02,
-   "gain_frames_missed_clocks_rope": 0.02
+   "gain_frames_missed_clocks_rope": 0.02,
+   "gain_frames_missed_clocks_explosives": 0.02,
+   "gain_frames_missed_clocks_death": 0.02
   }
  }
 }
