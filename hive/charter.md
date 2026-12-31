@@ -47,13 +47,13 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the sixty-four clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change, cycle, rockets, rope and death 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the sixty-eight clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change, cycle, rockets, rope, death and beam 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
-| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at thirty-three clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
+| `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 254-402; clock-arms-1 to 4 and clock-beam-1 to 4, 254-299 | « Select your weapons » at thirty-three clocks (nine or ten black steps first), and its first steps at eight more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at twenty-two more | |
 | `clocks_moves` | clock-move-1 to 4, 600-1000 | each player walking both ways, jumping standing and while walking, tapping a direction, at four clocks | the 26 steps before a worm first moves: a goal on it asks at least 0.02 (`cutter.floors`) |
-| `clocks_arms` | clock-arms-1 to 4, 300-512 | the weapon screen under its keys: Randomize, weapons changed with left and right, the cursor down to DONE!, at four clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
-| `clocks_arms_game` | clock-arms-1 to 4, 513-1000 | the game after those weapons are chosen, no key, at four clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
+| `clocks_arms` | clock-arms-1 to 4, 300-512; clock-beam-1 to 4, 300-472 | the weapon screen under its keys: Randomize (the arms clocks alone), weapons changed with left and right, the cursor down to DONE!, at eight clocks | the 12 steps before the first Randomize shows: a goal on it asks at least 0.02 (`cutter.floors`) |
+| `clocks_arms_game` | clock-arms-1 to 4, 513-1000; clock-beam-1 to 4, 473-729 | the game after those weapons are chosen, no key (at the beam clocks player 1 aims up from 690), at eight clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_moves` |
 | `clocks_uzi` | clock-uzi-1 to 4, 600-1000 | player 1 firing the UZI: one shot, three short bursts, fire held until the clip is out and reloading, at four clocks | the 8 steps before the first shot shows: a goal on it asks at least 0.02 (`cutter.floors`) |
 | `clocks_chaingun` | clock-chaingun-1 to 5, 600-1100 | player 2 firing the CHAINGUN: one shot, three short bursts, fire held until the clip is out, then reloading, at five clocks | |
 | `clocks_change` | clock-change-1 to 5, 600-639 and 860-999 | player 1 changing weapon in the game, the change key held: from the UZI to the RIFLE, then a change refused while the RIFLE reloads, then through the UZI to the SHOTGUN, at five clocks | a goal on it asks at least 0.02 (`cutter.floors`), as on `clocks_uzi` |
@@ -67,6 +67,8 @@ scene gives without its subject:
 | `clocks_rope` | clock-rope-1 to 4, 890-1200 | both players throwing the rope, winding it in and out, pushing along it, letting go; player 1 once more, hanging to the end, at four clocks | the same floor, 0.02 |
 | `clocks_explosives` | clock-death-1 to 4, 600-1089; clock-death-5, 600-1204 | player 2 aiming down, changing to the EXPLOSIVES and dropping them at its feet, fire held, until its last wound, at five clocks | the same floor, 0.02 |
 | `clocks_death` | clock-death-1 to 4, 1090-1600; clock-death-5, 1205-1600 | player 2 dying of its own EXPLOSIVES, then out of the level, back in another place once it presses fire, one more load dropped, a walk, at five clocks | the same floor, 0.02 |
+| `clocks_laser` | clock-beam-1 to 4, 730-919 | player 1 changing to the LASER and firing it: two shots of one step, then fire held for 30 steps, at four clocks | the same floor, 0.02 |
+| `clocks_missile` | clock-beam-1 to 4, 920-1200 | player 1 firing the MISSILE and steering it, right then left; it goes off between steps 930 and 949, and what it leaves, at four clocks | the same floor, 0.02 |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -93,7 +95,7 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
 (`judge.timeout_seconds`), of which the hive's run gives the judge 780 (`--budget`); one of the tip against itself took
 270 seconds with fifty clocks (the judge check on GitHub's runner, 25 December 2026; 52 seconds with the sixteen
-clocks, 6 December). A program much slower than the tip at playing the 63,640 steps of all the scripts risks a
+clocks, 6 December). A program much slower than the tip at playing the 68,440 steps of all the scripts risks a
 judgement stopped at its time, and being refused as too slow (`docs/common-judge.md` of Bee-ruche/hive, "The
 judgement's time"): every task's worker keeps its program about as fast as the tip's. `sh bee/check.sh` runs the
 harness once and prints no time: `date +%s` before and after it, in the same sandbox command, shows what a change
@@ -186,6 +188,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-rope-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then both players aim up and down (from 600), dig (from 740), and throw the rope, wind it in and out and let go (from 890) | public |
 | `clock-death-1` to `4` | 1,600 each | drawn at random in 1998-1999, two draws left out (`tools/capture/scripts.py` says why) | game-start's keys to step 400, then from step 600 player 2 changes to the EXPLOSIVES, drops them at its feet until it dies (1090), comes back (1420) and drops them once more | public |
 | `clock-death-5` | 1,600 | 946026641, a former private clock (not drawn) | the same as clock-death-1 to `4`; player 2 dies at 1205 | public |
+| `clock-beam-1` to `4` | 1,200 each | drawn at random in 1998-1999 | NEW GAME; on the weapon screen player 1 takes the MISSILE and the LASER; from step 730 it changes to the LASER and fires it, then to the MISSILE and fires it (920), steering | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -286,6 +289,12 @@ liero-0042 then drew the black palette of clock-death-3 right, and every public 
 with the rockets clocks' plan the menu's first picture, which comes there a step after the black palette, came two steps
 after, and 169 steps the tip drew right were lost. No public clock showed it. So that clock was published as
 `clock-rockets-5` (31 December 2026), and a fresh private clock took its place.
+On 31 December 2026, with liero-0043 accepted, rung 13 got its public scripts: `clock-beam-1` to `4`, four clocks drawn from a
+written seed, 1,200 steps each, for the two ways of firing the program says it leaves out. Neither weapon is in a worm's list as
+the game begins, so player 1 takes them on the weapon screen: one press right of its MINI ROCKETS is the MISSILE, six right of its
+GRASSHOPPER the LASER. In the game it aims up (690), changes to the LASER (730), fires two shots and holds fire for 30 steps, short
+of its load's end; then changes to the MISSILE (880), fires its one shot (920) and holds right, then left. The maintainers keep
+private clocks with that plan too.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -353,6 +362,8 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
    the rope clocks.
 12. **A worm's end and its way back** (added 31 December 2026, once the digging was done): what a badly hurt worm does,
    then its death, the wait and the return to another place, at the death clocks.
+13. **The beam and the steered shot** (added 31 December 2026, once the weapon screen's last step was done): the LASER, then the
+   MISSILE, the two ways of firing `src/` says it does not rebuild, at the beam clocks.
 
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
@@ -685,6 +696,17 @@ LIERO.EXE's own loop, the whole palette written while the screen fades in includ
 the frames. No step was lost at the maintainers' private clocks. By the judge's report the tip misses 2 of the 63,640 steps,
 both of `clocks_menu`, which `liero-0044` is about: with it the scripts hold nothing more to win. The next rung needs new
 clocks, and scenes of its own in the settings, which the project's owner merges.
+
+Measured with the beam clocks (above) and `sh bee/check.sh` at main 585c0e2, that tip draws every step of theirs right but the two
+weapons': the weapon screen, the game, the change of weapon and each step between the LASER's shots. It misses, at each of the four,
+781, 801, 821 to 850 (the beam's steps, all that `clocks_laser` misses: 128 of 760) and every step from 922 (`clocks_missile` 1,116
+of 1,124); nothing else moved, 1,246 steps in all with `liero-0044`'s two. The same steps alone are missed at the maintainers'
+private clocks with that plan. Two tasks wait in the backlog; neither needs the other nor `liero-0044`, and `cutter.open` 1 keeps
+them from being open together:
+
+- **The LASER's beam** (`liero-0045`): 0.5 of `clocks_laser`.
+- **The MISSILE, steered by its player** (`liero-0046`): 0.03 of `clocks_missile`, 34 steps. Its flight, from 922 to the step
+  before it goes off (929, 948, 932 and 933), is 58 of them, and the first four of each clock come before any steering.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 

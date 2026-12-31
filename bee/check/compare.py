@@ -126,6 +126,17 @@ SCENES = {
     # A fifth, a private clock published the same day: its worms come in elsewhere, and player 2 dies at 1205.
     "clock-death-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
                       (1205, "clocks_death")),
+    # Rung 13 (31 December 2026): four clocks where player 1 takes the LASER and the MISSILE on the weapon screen (its keys from
+    # step 300, as the arms clocks', DONE! at 470), changes to the LASER in the game (from step 730) and fires it
+    # (clocks_laser), then changes to the MISSILE and fires it at 920 (clocks_missile).
+    "clock-beam-1": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (473, "clocks_arms_game"),
+                     (730, "clocks_laser"), (920, "clocks_missile")),
+    "clock-beam-2": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (473, "clocks_arms_game"),
+                     (730, "clocks_laser"), (920, "clocks_missile")),
+    "clock-beam-3": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (473, "clocks_arms_game"),
+                     (730, "clocks_laser"), (920, "clocks_missile")),
+    "clock-beam-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (300, "clocks_arms"), (473, "clocks_arms_game"),
+                     (730, "clocks_laser"), (920, "clocks_missile")),
 }
 
 reference, results = sys.argv[1:3]
