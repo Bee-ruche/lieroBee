@@ -81,6 +81,14 @@ ROPE_PLAN = (GAME_PLAN + [(600, 40, "R"), (610, 30, "DOWN"), (660, 60, "F"), (66
                 (900, 120, "RALT"), (905, 3, "RSHIFT"), (945, 30, "UP"), (980, 15, "DOWN"), (1030, 15, "RIGHT"),
                 (1070, 3, "RSHIFT"), (1100, 10, "LSHIFT"), (1103, 3, "LALT")])
 
+# Rung 12 (31 December 2026): a worm's death and its way back. The game's start as game-start's; then player 2 alone. From
+# 600 it aims down as far as it goes; from 660 it changes three times left, to the EXPLOSIVES (its third weapon in
+# LIERO.DAT), and from 700 holds fire to step 1399: it drops them at its feet, one clip after the other, and dies by its
+# own (at 1090 to 1092 at the public clocks). Fire still held does not bring it back: at 1420 it presses fire, which does; at 1500 it
+# drops one more clip, and from 1540 walks left, to step 1600.
+DEATH_PLAN = (GAME_PLAN + [(600, 50, "DOWN"), (660, 32, "RALT"), (665, 2, "LEFT"), (675, 2, "LEFT"), (685, 2, "LEFT"),
+                           (700, 700, "RCTRL"), (1420, 3, "RCTRL"), (1500, 3, "RCTRL"), (1540, 40, "LEFT")])
+
 PLANS = {
     # Rung 1: the menu appears and idles (public).
     "menu-idle": (915192000, 700, []),
@@ -188,6 +196,13 @@ PLANS = {
     "clock-rope-2": (910691326, 1200, ROPE_PLAN),
     "clock-rope-3": (906949702, 1200, ROPE_PLAN),
     "clock-rope-4": (931329667, 1200, ROPE_PLAN),
+    # random.Random("lierobee public death clocks, 31 December 2026").randint(883612800, 946684799), six draws: the first,
+    # third, fifth and sixth. At the second (910927479) and the fourth (937187178) the explosives roll away from player 2,
+    # which is still alive at step 1600: they show no death, and were left out.
+    "clock-death-1": (926048808, 1600, DEATH_PLAN),
+    "clock-death-2": (943879196, 1600, DEATH_PLAN),
+    "clock-death-3": (925795445, 1600, DEATH_PLAN),
+    "clock-death-4": (910271792, 1600, DEATH_PLAN),
 }
 
 
