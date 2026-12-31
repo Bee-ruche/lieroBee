@@ -667,9 +667,6 @@ Measured at that tip with `sh bee/check.sh`, the four single steps above are all
 `liero-0043` say of theirs still holds: 2 colours at clock-rockets-4's step 62, 3 at clock-death-3's step 61, 193 pixels at
 clock-arms-4's step 377.
 
-With `liero-0043` and `liero-0044` the public clocks hold nothing more to win but `held_1`'s step 352: the next rung needs new clocks, and a scene of its
-own in the settings, which the project's owner merges.
-
 liero-0042 was accepted the same day (hive e34f4be) and **reverted** by the maintainers: `clocks_menu` 2 to 1 at the public
 clocks (clock-death-3's step 61 right), but 169 steps lost at a private one (above), so it was never published. It counts the
 rocks the search for a rock-free place reads above and below the level, and fewer instructions for the timer's interrupts
@@ -681,6 +678,13 @@ the public clocks is lost (3.4295 loses clock-rockets-5's, 3.433 163 of clock-cy
 
 - **The black palette at two clocks, the menu's first picture kept** (`liero-0044`, after `liero-0043`): 0.4 of `clocks_menu`, one
   of the two, with no step of clock-rockets-5 lost.
+
+liero-0043 was accepted the same day (hive cf3d258): `clocks_arms` 1 to 0, clock-arms-4's step 377, and `held_1` 1 to 0, its last
+missed step, which no task had asked for. What a pass of the weapon screen spends before it reads each key is counted again on
+LIERO.EXE's own loop, the whole palette written while the screen fades in included; the figures are the count's, none set from
+the frames. No step was lost at the maintainers' private clocks. By the judge's report the tip misses 2 of the 63,640 steps,
+both of `clocks_menu`, which `liero-0044` is about: with it the scripts hold nothing more to win. The next rung needs new
+clocks, and scenes of its own in the settings, which the project's owner merges.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
