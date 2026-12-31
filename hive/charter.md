@@ -688,6 +688,16 @@ clocks, and scenes of its own in the settings, which the project's owner merges.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
+liero-0044 was accepted on 31 December 2026 (hive f729a06): `clocks_menu` 2 to 1, clock-death-3's step 61 right and clock-rockets-5
+kept whole. It counts the rocks the search for a rock-free place reads above and below the level, as liero-0042 did, and places the
+menu's first picture from the black palette's write (`PICTURE_AFTER_BLACK`, counted from LIERO.EXE and the VGA's own lines) rather
+than from the level, so that the two move together. No step was lost at the maintainers' private clocks. One step of the 63,640 is
+left, clock-rockets-4's step 62, one colour short. One task takes it:
+
+- **The black palette at the last clock** (`liero-0047`): something of a few dozen instructions differs from one clock to another
+  before the write; 0.9 of `clocks_menu`, that step. Given back as out of reach by a member who looked for it, it is closed, not
+  cut again: one frame tells no more than that.
+
 ## Exploration
 
 Most of what a rung needs is unknown at the cut: where LIERO.EXE keeps its tables, how LIERO.CHR packs its sprites,
