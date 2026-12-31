@@ -119,6 +119,9 @@ SCENES = {
                       (1090, "clocks_death")),
     "clock-death-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
                       (1090, "clocks_death")),
+    # A fifth, a private clock published the same day: its worms come in elsewhere, and player 2 dies at 1205.
+    "clock-death-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1205, "clocks_death")),
 }
 
 reference, results = sys.argv[1:3]

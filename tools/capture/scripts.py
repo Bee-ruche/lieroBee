@@ -203,6 +203,9 @@ PLANS = {
     "clock-death-2": (943879196, 1600, DEATH_PLAN),
     "clock-death-3": (925795445, 1600, DEATH_PLAN),
     "clock-death-4": (910271792, 1600, DEATH_PLAN),
+    # A fifth (31 December 2026), not drawn: a private clock where, from step 552, the worms come into the level elsewhere than
+    # the original brings them, while every public clock drew the start of the game right; published then.
+    "clock-death-5": (946026641, 1600, DEATH_PLAN),
 }
 
 
