@@ -47,7 +47,7 @@ scene gives without its subject:
 | `game_start_weapons` | game-start, 254-402 | ten black steps, then « Select your weapons » to both players' DONE! | the ten black steps: a goal on it asks at least 0.1 (`cutter.floors`) |
 | `game_start_game` | game-start, 403-1100 | the game, no key | |
 | `held_1` | held-1, 1-1000 | the held-out script: no task's subject, counted in the total alone | |
-| `clocks_menu` | the sixty-three clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change, cycle, rockets, rope and death 1-253) | the first screen, the level made at that clock, the menu | |
+| `clocks_menu` | the sixty-four clock scripts, each from step 1 to its first key's scene (idle 1-300, keys 1-99, game, move, arms, uzi, chaingun, change, cycle, rockets, rope and death 1-253) | the first screen, the level made at that clock, the menu | |
 | `clocks_cursor` | clock-keys-1 to 4, 100-700 | the cursor at four clocks | as `menu_keys_cursor`: 0.34 (`cutter.floors`) |
 | `clocks_weapons` | clock-game-1 to 11, clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 254-402; clock-arms-1 to 4, 254-299 | « Select your weapons » at thirty-three clocks (nine or ten black steps first), and its first steps at four more | as `game_start_weapons`: 0.1 (`cutter.floors`) |
 | `clocks_game` | clock-game-1 to 11, 403-700; clock-move-1 to 4, clock-uzi-1 to 4, clock-chaingun-1 to 5, clock-change-1 to 5 and clock-cycle-1 to 4, 403-599 | the game's first 298 steps at eleven clocks, its first 197 at twenty-two more | |
@@ -60,8 +60,8 @@ scene gives without its subject:
 | `clocks_rifle` | clock-change-1 to 5, 640-859 | player 1 firing the RIFLE: two shots, fire held through its clip into its reload, at five clocks | the same floor, 0.02 |
 | `clocks_shotgun` | clock-change-1 to 5, 1000-1200 | player 1 firing the SHOTGUN: two shots, then fire held for 80 steps, at five clocks | the same floor, 0.02 |
 | `clocks_cycle` | clock-cycle-1 to 4, 600-1160 | from step 660 player 1 going round its five weapons both ways, the UZI fired, a change while it loads, right held under the change key, a change with left already down; no RIFLE or SHOTGUN shot, at four clocks | the same floor, 0.02 |
-| `clocks_rockets` | clock-rockets-1 to 4, 600-879 | from step 660 player 1 changing to the MINI ROCKETS and firing them: two shots, then fire held for 25 steps, at four clocks | the same floor, 0.02 |
-| `clocks_grasshopper` | clock-rockets-1 to 4, 880-1200 | player 1 changing to the GRASSHOPPER and firing it once, its whole load, then pressing fire while it loads, at four clocks | the same floor, 0.02 |
+| `clocks_rockets` | clock-rockets-1 to 5, 600-879 | from step 660 player 1 changing to the MINI ROCKETS and firing them: two shots, then fire held for 25 steps, at five clocks | the same floor, 0.02 |
+| `clocks_grasshopper` | clock-rockets-1 to 5, 880-1200 | player 1 changing to the GRASSHOPPER and firing it once, its whole load, then pressing fire while it loads, at five clocks | the same floor, 0.02 |
 | `clocks_aim` | clock-rope-1 to 4, 600-739 | both players aiming up, then down, at four clocks | the tip draws them right (31 December 2026): held by no regression alone |
 | `clocks_dig` | clock-rope-1 to 4, 740-889 | both players digging: one direction held, the other tapped five times; then each turns back towards what it dug, at four clocks | the same floor, 0.02 |
 | `clocks_rope` | clock-rope-1 to 4, 890-1200 | both players throwing the rope, winding it in and out, pushing along it, letting go; player 1 once more, hanging to the end, at four clocks | the same floor, 0.02 |
@@ -93,7 +93,7 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
 (`judge.timeout_seconds`), of which the hive's run gives the judge 780 (`--budget`); one of the tip against itself took
 270 seconds with fifty clocks (the judge check on GitHub's runner, 25 December 2026; 52 seconds with the sixteen
-clocks, 6 December). A program much slower than the tip at playing the 62,440 steps of all the scripts risks a
+clocks, 6 December). A program much slower than the tip at playing the 63,640 steps of all the scripts risks a
 judgement stopped at its time, and being refused as too slow (`docs/common-judge.md` of Bee-ruche/hive, "The
 judgement's time"): every task's worker keeps its program about as fast as the tip's. `sh bee/check.sh` runs the
 harness once and prints no time: `date +%s` before and after it, in the same sandbox command, shows what a change
@@ -182,6 +182,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-change-5` | 1,200 | 901135204, a former private clock (not drawn) | the same as clock-change-1 to `4` | public |
 | `clock-cycle-1` to `4` | 1,160 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 goes round its weapons both ways and fires the UZI, never the RIFLE or the SHOTGUN | public |
 | `clock-rockets-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 changes to the MINI ROCKETS and fires them, then to the GRASSHOPPER and fires it | public |
+| `clock-rockets-5` | 1,200 | 905372030, a former private clock (not drawn) | the same as clock-rockets-1 to `4` | public |
 | `clock-rope-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then both players aim up and down (from 600), dig (from 740), and throw the rope, wind it in and out and let go (from 890) | public |
 | `clock-death-1` to `4` | 1,600 each | drawn at random in 1998-1999, two draws left out (`tools/capture/scripts.py` says why) | game-start's keys to step 400, then from step 600 player 2 changes to the EXPLOSIVES, drops them at its feet until it dies (1090), comes back (1420) and drops them once more | public |
 | `clock-death-5` | 1,600 | 946026641, a former private clock (not drawn) | the same as clock-death-1 to `4`; player 2 dies at 1205 | public |
@@ -281,6 +282,10 @@ At one of those private clocks the tip had parted from the reference since befor
 views move to where the worms come in, player 1's moves right alone in the reference and right and down in the tip, and
 player 2's parts at 561. No public clock shows it. So that clock was published as `clock-death-5` (31 December 2026), and a
 fresh private clock took its place.
+liero-0042 then drew the black palette of clock-death-3 right, and every public step the tip had; but at one private clock
+with the rockets clocks' plan the menu's first picture, which comes there a step after the black palette, came two steps
+after, and 169 steps the tip drew right were lost. No public clock showed it. So that clock was published as
+`clock-rockets-5` (31 December 2026), and a fresh private clock took its place.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -662,8 +667,20 @@ Measured at that tip with `sh bee/check.sh`, the four single steps above are all
 `liero-0043` say of theirs still holds: 2 colours at clock-rockets-4's step 62, 3 at clock-death-3's step 61, 193 pixels at
 clock-arms-4's step 377.
 
-With those two the public clocks hold nothing more to win but `held_1`'s step 352: the next rung needs new clocks, and a scene of its
+With `liero-0043` and `liero-0044` the public clocks hold nothing more to win but `held_1`'s step 352: the next rung needs new clocks, and a scene of its
 own in the settings, which the project's owner merges.
+
+liero-0042 was accepted the same day (hive e34f4be) and **reverted** by the maintainers: `clocks_menu` 2 to 1 at the public
+clocks (clock-death-3's step 61 right), but 169 steps lost at a private one (above), so it was never published. It counts the
+rocks the search for a rock-free place reads above and below the level, and fewer instructions for the timer's interrupts
+(`IRQ_INSTRUCTIONS` 80 to 20). Both change the level's counted time, from which the black palette and the menu's first picture
+are both placed; it set `BLACK_AFTER` again and left `PICTURE_AFTER`. That clock is public now, `clock-rockets-5`. Measured with
+`sh bee/check.sh`: the tip draws its 1,200 steps right and misses the same four single steps as before; liero-0042's change
+misses its steps 53 to 221, and the judge would now refuse it. With `PICTURE_AFTER` from 3.430 to 3.432 in that change, no step of
+the public clocks is lost (3.4295 loses clock-rockets-5's, 3.433 163 of clock-cycle-4's). Its subject is cut again:
+
+- **The black palette at two clocks, the menu's first picture kept** (`liero-0044`, after `liero-0043`): 0.4 of `clocks_menu`, one
+  of the two, with no step of clock-rockets-5 lost.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 

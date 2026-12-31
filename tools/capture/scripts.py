@@ -191,6 +191,9 @@ PLANS = {
     "clock-rockets-2": (921024271, 1200, ROCKETS_PLAN),
     "clock-rockets-3": (886344479, 1200, ROCKETS_PLAN),
     "clock-rockets-4": (920713862, 1200, ROCKETS_PLAN),
+    # A fifth (31 December 2026), not drawn: a private clock where a change right at every public clock (liero-0042's, reverted)
+    # brought the menu's first picture a step late; published then.
+    "clock-rockets-5": (905372030, 1200, ROCKETS_PLAN),
     # random.Random("lierobee public rope clocks, 31 December 2026").randint(883612800, 946684799), four draws.
     "clock-rope-1": (925000864, 1200, ROPE_PLAN),
     "clock-rope-2": (910691326, 1200, ROPE_PLAN),
