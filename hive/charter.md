@@ -60,6 +60,8 @@ scene gives without its subject:
 | `clocks_rifle` | clock-change-1 to 5, 640-859 | player 1 firing the RIFLE: two shots, fire held through its clip into its reload, at five clocks | the same floor, 0.02 |
 | `clocks_shotgun` | clock-change-1 to 5, 1000-1200 | player 1 firing the SHOTGUN: two shots, then fire held for 80 steps, at five clocks | the same floor, 0.02 |
 | `clocks_cycle` | clock-cycle-1 to 4, 600-1160 | from step 660 player 1 going round its five weapons both ways, the UZI fired, a change while it loads, right held under the change key, a change with left already down; no RIFLE or SHOTGUN shot, at four clocks | the same floor, 0.02 |
+| `clocks_rockets` | clock-rockets-1 to 4, 600-879 | from step 660 player 1 changing to the MINI ROCKETS and firing them: two shots, then fire held for 25 steps, at four clocks | the same floor, 0.02 |
+| `clocks_grasshopper` | clock-rockets-1 to 4, 880-1200 | player 1 changing to the GRASSHOPPER and firing it once, its whole load, then pressing fire while it loads, at four clocks | the same floor, 0.02 |
 
 Those two floors hold whatever the tip draws by then. In `menu_keys_cursor`, a right level alone gives 201 of 601
 missed steps (0.334) while the level is wrong, and nothing once the tip draws it right, every step it still misses then
@@ -86,7 +88,7 @@ project is done for its scripts, and new scripts (a weapon, a level) are the arc
 more apart), and each run plays every script twice (the second time last first); a judgement has 900 seconds
 (`judge.timeout_seconds`), of which the hive's run gives the judge 780 (`--budget`); one of the tip against itself took
 270 seconds with the fifty clocks (the judge check on GitHub's runner, 25 December 2026; 52 seconds with the sixteen
-clocks, 6 December). A program much slower than the tip at playing the 44,840 steps of all the scripts risks a
+clocks, 6 December). A program much slower than the tip at playing the 49,640 steps of all the scripts risks a
 judgement stopped at its time, and being refused as too slow (`docs/common-judge.md` of Bee-ruche/hive, "The
 judgement's time"): every task's worker keeps its program about as fast as the tip's. `sh bee/check.sh` runs the
 harness once and prints no time: `date +%s` before and after it, in the same sandbox command, shows what a change
@@ -174,6 +176,7 @@ right, and gives nothing a program could put in the screen's place: only the fra
 | `clock-change-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 600 player 1 changes to the RIFLE and fires it, then to the SHOTGUN and fires it | public |
 | `clock-change-5` | 1,200 | 901135204, a former private clock (not drawn) | the same as clock-change-1 to `4` | public |
 | `clock-cycle-1` to `4` | 1,160 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 goes round its weapons both ways and fires the UZI, never the RIFLE or the SHOTGUN | public |
+| `clock-rockets-1` to `4` | 1,200 each | drawn at random in 1998-1999 | game-start's keys to step 400, then from step 660 player 1 changes to the MINI ROCKETS and fires them, then to the GRASSHOPPER and fires it | public |
 
 The level and the menu follow the time of day. With four clocks, the first rungs were accepted on constants right at
 those four and wrong at others, and the maintainers' private clocks showed it (6 December 2026). The sixteen clocks were
@@ -247,6 +250,13 @@ from step 644 the tip parted from the reference: a few pixels by the worm, then 
 moves a row, and by 650 the worm, which the reference shows pushed aside and bleeding.
 No public clock shows it. So that clock was published as `clock-change-5` (10 December 2026); the maintainers keep
 other private clocks.
+On 31 December 2026, with liero-0032 accepted, two steps alone were left to win at the public clocks, and rung 10 got
+its public scripts: `clock-rockets-1` to `4`, four clocks drawn from a written seed, 1,200 steps each, for player 1's
+two weapons no script had fired. Each plays game-start's keys; from step 660 player 1 changes twice right, to the MINI
+ROCKETS, fires two shots and holds fire for 25 steps, short of its clip's end (it loads for over 400 steps, and the
+original refuses a change meanwhile); from 880 it changes once more, to the GRASSHOPPER, fires one shot, its whole
+load, which goes on hopping and going off, and holds fire for 20 steps while it loads. The maintainers keep private
+clocks with that plan too.
 
 A public script's archive holds its distinct frames, `<SHA-256 of the frame>.bin`; its `.sha256` file says, by their
 seals, which frame each step shows (`bee/check/frames.py` finds it). A held-out script's frames are never published,
@@ -307,6 +317,9 @@ sixteen clocks: rungs 1 to 3 were cut on those figures):
 9. **Changing weapon in the game** (added 9 December 2026, once the first two weapons were done): the change key
    held, left or right steps through the worm's five weapons, which LIERO.EXE refuses while the weapon held reloads;
    then the weapons changed to, fired, the RIFLE and the SHOTGUN first, at the change clocks.
+10. **The weapons that gather speed or go on by themselves** (added 31 December 2026, once the change and the cycle
+   clocks were done): the MINI ROCKETS, then the GRASSHOPPER, the last two of player 1's five in LIERO.DAT, at the
+   rockets clocks.
 
 Rungs 2 to 5 waited in `hive/backlog.jsonl`, each after the one before. The first rung was a bee's task, not the
 architect's: the tip held only the judge's floor (`src/liero.c`, a program that draws nothing).
@@ -553,6 +566,17 @@ Planned, one after the other, so that no two open tasks change `src/` together:
   the LARPA, and every step is right until then; from 876 the tip misses all of them, for it rebuilds only the shots drawn
   as a pixel, and the LARPA's is a picture. 0.1 of `clocks_cycle` (285 missed). With it, the clocks published show nothing
   more but two single steps (clock-arms-4's 377 and `held_1`'s 352): the next rung needs new clocks.
+
+liero-0032 was accepted the same day (hive b269869): `clocks_cycle` 285 to 0, and the tip missed those two steps alone.
+Measured with the rockets clocks (above) and `sh bee/check.sh`, it draws every step to 701 right at all four, but one of
+`clock-rockets-4`'s menu (step 62), and misses every step from 702, the MINI ROCKETS' first shot: `clocks_rockets` 712
+of 1,120, `clocks_grasshopper` 1,284 of 1,284, `clocks_menu` 1 of 13,469, 1,999 steps in all. Both tasks are published
+together, the second needing the first:
+
+- **The MINI ROCKETS fired** (`liero-0033`): LIERO.EXE's kind 37, of the path (DS_PATH 3) `src/liero_fire.c` says it
+  leaves out, which gathers speed as it flies; 0.5 of `clocks_rockets`.
+- **The GRASSHOPPER fired** (`liero-0034`): kind 36, whose one splinter, a light object of kind 16, hops on and goes off
+  again and again; 0.5 of `clocks_grasshopper`, of what the tip misses once the rockets are right.
 
 A task the one before it leaves with nothing to gain is dropped before its cut, as liero-0025 was.
 
