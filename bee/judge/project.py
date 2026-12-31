@@ -133,6 +133,10 @@ SCENES = {
                         (880, "clocks_grasshopper")),
     "clock-rockets-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
                         (880, "clocks_grasshopper")),
+    # A fifth, a private clock published the same day: its menu's first picture comes a step after the black palette, and a
+    # change right at every public clock drew it two steps after.
+    "clock-rockets-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_rockets"),
+                        (880, "clocks_grasshopper")),
     # Rung 11 (31 December 2026): four clocks where both players aim up and down (from step 600, clocks_aim), dig with both
     # directions held (from 740, clocks_dig), then throw the rope, wind it in and out, push along it and let go (from 890,
     # clocks_rope); game-start's keys to step 400 as above.
