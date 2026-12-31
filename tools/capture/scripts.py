@@ -89,6 +89,19 @@ ROPE_PLAN = (GAME_PLAN + [(600, 40, "R"), (610, 30, "DOWN"), (660, 60, "F"), (66
 DEATH_PLAN = (GAME_PLAN + [(600, 50, "DOWN"), (660, 32, "RALT"), (665, 2, "LEFT"), (675, 2, "LEFT"), (685, 2, "LEFT"),
                            (700, 700, "RCTRL"), (1420, 3, "RCTRL"), (1500, 3, "RCTRL"), (1540, 40, "LEFT")])
 
+# Rung 13 (31 December 2026): the two ways of firing the program does not hold, the LASER's beam and the MISSILE, which its
+# player steers. They are in no worm's list as the game begins, so player 1 takes them on the weapon screen: from its third
+# weapon, the MINI ROCKETS, one press right is the MISSILE; from its fourth, the GRASSHOPPER, six are the LASER (the list is in
+# the alphabet's order, the same at every clock); then DONE! at 470, player 2's at 400. From 690 player 1 aims up; from 730 it
+# changes three times right, to the LASER, fires it twice for one step and once for 30, short of its load's end (it loads for
+# 400 frames, and a change is refused meanwhile); from 880 it changes back once, to the MISSILE, fires its one shot at 920, and
+# holds right, then left (it goes off between 930 and 949); no other key but up from 1000, to step 1200.
+BEAM_PLAN = ([(220, 4, "ENTER")] + taps(300, 15, 3, "F") + [(345, 3, "G"), (360, 3, "F")] + taps(375, 10, 6, "G")
+             + [(440, 3, "F"), (455, 3, "F"), (470, 3, "LCTRL")] + taps(305, 15, 6, "DOWN")
+             + [(400, 3, "RCTRL"), (690, 25, "R"), (730, 35, "LSHIFT"), (735, 2, "G"), (745, 2, "G"), (755, 2, "G"),
+                (780, 1, "LCTRL"), (800, 1, "LCTRL"), (820, 30, "LCTRL"), (880, 20, "LSHIFT"), (885, 2, "D"),
+                (920, 1, "LCTRL"), (924, 10, "G"), (936, 25, "D"), (1000, 20, "R")])
+
 PLANS = {
     # Rung 1: the menu appears and idles (public).
     "menu-idle": (915192000, 700, []),
@@ -209,6 +222,11 @@ PLANS = {
     # A fifth (31 December 2026), not drawn: a private clock where, from step 552, the worms come into the level elsewhere than
     # the original brings them, while every public clock drew the start of the game right; published then.
     "clock-death-5": (946026641, 1600, DEATH_PLAN),
+    # random.Random("lierobee public beam clocks, 31 December 2026").randint(883612800, 946684799), four draws.
+    "clock-beam-1": (925559617, 1200, BEAM_PLAN),
+    "clock-beam-2": (943430422, 1200, BEAM_PLAN),
+    "clock-beam-3": (936215650, 1200, BEAM_PLAN),
+    "clock-beam-4": (916446384, 1200, BEAM_PLAN),
 }
 
 
