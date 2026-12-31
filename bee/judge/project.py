@@ -155,6 +155,9 @@ SCENES = {
                       (1090, "clocks_death")),
     "clock-death-4": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
                       (1090, "clocks_death")),
+    # A fifth, a private clock published the same day: its worms come in elsewhere, and player 2 dies at 1205.
+    "clock-death-5": ((1, "clocks_menu"), (254, "clocks_weapons"), (403, "clocks_game"), (600, "clocks_explosives"),
+                      (1205, "clocks_death")),
 }
 SCENE_NAMES = tuple(dict.fromkeys(scene for scenes in SCENES.values() for _, scene in scenes))  # each once
 FIGURES = ("frames_missed",) + tuple(f"frames_missed_{scene}" for scene in SCENE_NAMES)
