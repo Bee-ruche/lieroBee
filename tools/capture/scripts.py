@@ -67,6 +67,20 @@ ROCKETS_PLAN = (GAME_PLAN + [(660, 25, "LSHIFT"), (665, 2, "G"), (675, 2, "G"), 
                              (820, 25, "LCTRL"), (880, 20, "LSHIFT"), (885, 2, "G"), (920, 1, "LCTRL"),
                              (1060, 20, "LCTRL")])
 
+# Rung 11 (31 December 2026): what a worm does besides walking, jumping and firing. The game's start as game-start's; then
+# both players, player 2 some steps later each time. From 600 each aims up and down. From 740 each holds a direction and
+# taps the other, which digs, five times. At 830 and 840 each turns back, towards what it dug, and player 1 aims up it. From
+# 890 player 1, from 900 player 2, with the change key held: jump throws the rope, up and down wind it in and out, and a
+# direction pushes; the change key let go, jump lets go of the rope. At 1103 player 1 throws it once more and hangs from
+# it, the change key let go, to step 1200.
+ROPE_PLAN = (GAME_PLAN + [(600, 40, "R"), (610, 30, "DOWN"), (660, 60, "F"), (665, 50, "UP"),
+                          (740, 70, "D"), (750, 70, "RIGHT")]
+             + taps(745, 12, 5, "G") + taps(755, 12, 5, "LEFT")
+             + [(830, 2, "G"), (836, 45, "R"), (840, 2, "LEFT"),
+                (890, 110, "LSHIFT"), (895, 3, "LALT"), (930, 30, "R"), (965, 20, "F"), (1010, 20, "G"), (1040, 3, "LALT"),
+                (900, 120, "RALT"), (905, 3, "RSHIFT"), (945, 30, "UP"), (980, 15, "DOWN"), (1030, 15, "RIGHT"),
+                (1070, 3, "RSHIFT"), (1100, 10, "LSHIFT"), (1103, 3, "LALT")])
+
 PLANS = {
     # Rung 1: the menu appears and idles (public).
     "menu-idle": (915192000, 700, []),
@@ -169,6 +183,11 @@ PLANS = {
     "clock-rockets-2": (921024271, 1200, ROCKETS_PLAN),
     "clock-rockets-3": (886344479, 1200, ROCKETS_PLAN),
     "clock-rockets-4": (920713862, 1200, ROCKETS_PLAN),
+    # random.Random("lierobee public rope clocks, 31 December 2026").randint(883612800, 946684799), four draws.
+    "clock-rope-1": (925000864, 1200, ROPE_PLAN),
+    "clock-rope-2": (910691326, 1200, ROPE_PLAN),
+    "clock-rope-3": (906949702, 1200, ROPE_PLAN),
+    "clock-rope-4": (931329667, 1200, ROPE_PLAN),
 }
 
 
