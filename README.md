@@ -17,11 +17,11 @@ maintainer); it is not open to contributions yet.
 
 ## Where it stands (1 January 2027)
 
-The program draws **67,196 of the 68,440 steps** of the judge's scripts exactly as LIERO.EXE does. Drawn right at
+The program draws **67,324 of the 68,440 steps** of the judge's scripts exactly as LIERO.EXE does. Drawn right at
 every step: the menu's cursor, « Select your weapons » and its weapons changed, a game left alone, both worms walking,
-jumping, aiming, digging and throwing the rope, the change of weapon in the game, eight weapons fired (the UZI, the
-CHAINGUN, the RIFLE, the SHOTGUN, the MINI ROCKETS, the GRASSHOPPER, the EXPLOSIVES and the LARPA), and a worm's death
-and its way back, and the menu's first moments. Still to be drawn right: the LASER's beam (128 steps), and the MISSILE, which its player steers,
+jumping, aiming, digging and throwing the rope, the change of weapon in the game, nine weapons fired (the UZI, the
+CHAINGUN, the RIFLE, the SHOTGUN, the MINI ROCKETS, the GRASSHOPPER, the EXPLOSIVES, the LARPA and the LASER), and a worm's death
+and its way back, and the menu's first moments. Still to be drawn right: the MISSILE, which its player steers,
 and what it leaves (1,116). The scripts play a part of the game only (LIERO.EXE has forty weapons), and no figure here speaks of the rest.
 `sh bee/check.sh` prints these figures.
 
