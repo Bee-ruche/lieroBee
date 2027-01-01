@@ -194,7 +194,17 @@
    "sure_frames_missed_clocks_death",
    "worse_frames_missed_clocks_death",
    "value_frames_missed_clocks_death",
-   "base_frames_missed_clocks_death"
+   "base_frames_missed_clocks_death",
+   "gain_frames_missed_clocks_laser",
+   "sure_frames_missed_clocks_laser",
+   "worse_frames_missed_clocks_laser",
+   "value_frames_missed_clocks_laser",
+   "base_frames_missed_clocks_laser",
+   "gain_frames_missed_clocks_missile",
+   "sure_frames_missed_clocks_missile",
+   "worse_frames_missed_clocks_missile",
+   "value_frames_missed_clocks_missile",
+   "base_frames_missed_clocks_missile"
   ],
   "confirm": ["sure_frames_missed"],
   "require": [
@@ -230,7 +240,9 @@
    "gain_frames_missed_clocks_dig": 0.02,
    "gain_frames_missed_clocks_rope": 0.02,
    "gain_frames_missed_clocks_explosives": 0.02,
-   "gain_frames_missed_clocks_death": 0.02
+   "gain_frames_missed_clocks_death": 0.02,
+   "gain_frames_missed_clocks_laser": 0.02,
+   "gain_frames_missed_clocks_missile": 0.02
   }
  }
 }
